@@ -2,7 +2,7 @@ COMPOSE := docker compose
 
 -include .env.local
 
-.PHONY: help up down build restart logs shell-api shell-frontend migrate seed fresh test test-ci lint fresh-start db-pull benchmark-accesos
+.PHONY: help up down build restart logs shell-api shell-frontend migrate seed fresh test test-ci audit lint fresh-start db-pull benchmark-accesos
 
 # Colors for output
 GREEN=\033[0;32m
@@ -70,8 +70,12 @@ benchmark-accesos: ## Benchmark local QR vs facial (Chrome headless, cámara sin
 	@cd frontend && npm ci --no-audit --no-fund && cd ../scripts/benchmark-accesos && npm install --no-audit --no-fund
 	@cd scripts/benchmark-accesos && node run.mjs --n $(or $(N),100) --gl $(or $(GL),swiftshader) --out ../../docs/benchmark-accesos/$(if $(filter default,$(GL)),gpu,software-gl)
 
-test-ci: ## Tests backend (MySQL efímero) + build frontend en contenedores, sin tocar el stack; gate de make deploy
+audit: ## Avisos de seguridad de dependencias de producción (composer + npm); parte de test-ci, ver docs/ci.md
 	docker build -q -f docker/php/Dockerfile -t $(CI_IMAGE) .
+	docker run --rm -w /var/www/html --entrypoint composer $(CI_IMAGE) audit --locked --abandoned=report
+	docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD/frontend:/app:ro" -w /app node:20-alpine npm audit --omit=dev
+
+test-ci: audit ## Auditoría + tests backend (MySQL efímero) + build frontend en contenedores, sin tocar el stack; gate de make deploy
 	@set -e; \
 	trap 'docker rm -f $(CI_NET)-mysql >/dev/null 2>&1; docker network rm $(CI_NET) >/dev/null 2>&1' EXIT; \
 	docker network create $(CI_NET) >/dev/null; \
