@@ -7,7 +7,7 @@ Punto de entrada. Detalle de operación en `docs/operacion.md`; backlog de la ad
 Portal de transparencia del Club Atlético Independiente (Argentina): economía (cobros/pagos, deudas bancarias, cheques rechazados, balances), contratos de jugadores, derechos, rumores/mercado, elecciones y compromisos de candidatos, cotizaciones USD. Público: socios e hinchas (lectura abierta); un admin carga y edita datos. Está **en producción y activo** en https://numerosrojos.net (tag `1.38.0`, 2026-10-22). Open source (MIT), pensado para replicarse en otros clubes.
 
 ## Arquitectura
-- **Backend** `backend/`: Laravel 13.38 / PHP 8.4 (migrado desde Lumen en 1.38.0; la estructura de `routes/api.php` y `bootstrap/app.php` aún es estilo Lumen). Auth admin con JWT (`tymon/jwt-auth`). MySQL 8, Redis 7. API pública bajo `/api/v1` (rutas en `backend/routes/api.php`).
+- **Backend** `backend/`: Laravel 13.45 / PHP 8.4 (migrado desde Lumen en 1.38.0; la estructura de `routes/api.php` y `bootstrap/app.php` aún es estilo Lumen). Auth admin con JWT (`tymon/jwt-auth`). MySQL 8, Redis 7. API pública bajo `/api/v1` (rutas en `backend/routes/api.php`).
 - **Frontend** `frontend/`: React 18 + Vite 5 + Tailwind 3.4 + Recharts. `src/pages`, `components`, `api/endpoints.js`, `context/AuthContext`.
 - **Contenedores** (`docker-compose.prod.yml`): `api` (nginx + php-fpm + **scheduler** bajo supervisord), `frontend` (nginx con el build), `mysql`, `redis`.
 - **Integraciones externas:** API del BCRA (deudas, cheques rechazados, cotizaciones USD), BeSoccer (stats; opcional, caché en Redis), SMTP (contacto), Google Analytics (`VITE_GA_MEASUREMENT_ID`), monitor de cuentas de X (`MonitorXAccountsCommand`, hoy deshabilitado en el scheduler).
