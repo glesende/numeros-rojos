@@ -47,8 +47,6 @@ Resumen; paso a paso en `docs/operacion.md`.
 - Textos de UI en español rioplatense.
 
 ## Salud del proyecto
-- Tests: 3 archivos Feature de backend; sin tests de frontend; cobertura sin medir. **Sin CI** (`.github/` solo tiene plantillas).
-- Backups: ninguno. Alertas de scheduler: ninguna antes de esta admisión.
-- Seguridad: ver urgentes en el backlog (puertos de MySQL/Redis expuestos a internet, Redis sin contraseña, secretos débiles en `.env.prod`).
-- Deuda: `CLAUDE.md` era una plantilla vacía; ~90 ramas `task-*` remotas viejas; README desactualizado (dice Lumen); `docker-compose.yml` de dev expone credenciales por defecto.
-- Dependencias vulnerables/desactualizadas: **[sin verificar]** (`composer audit` y `npm audit` no se corrieron).
+- Calidad: **sin pipelines de GitHub**; la única puerta es `make test-ci`, que corre en `make deploy` (auditoría composer y npm, tests de backend con cobertura mínima de 40 % de líneas, tests y build del frontend). Detalle y excepciones en `docs/ci.md`.
+- Backups diarios en el VPS (`docs/backups.md`); monitoreo de procesos y datos en `docs/operacion.md`.
+- Deuda: `docker-compose.yml` de dev expone credenciales por defecto.

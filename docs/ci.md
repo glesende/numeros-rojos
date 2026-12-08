@@ -1,38 +1,46 @@
-# CI y calidad (tarea #84)
+# Calidad: la puerta del deploy
 
-Workflow: `.github/workflows/ci.yml`. Corre en cada PR y en cada push a `main`.
+No hay pipelines de GitHub (ley de la organización; el workflow de la tarea #84 se quitó en la #650). **La única puerta es `make test-ci`**, que `make deploy` corre antes de pushear o taggear. Si falla, no se despliega. No corre sola en PR ni en push: correla antes de mergear.
 
-| Job | Qué hace | Bloquea |
+## Qué controla `make test-ci`
+
+| Paso | Qué hace | Bloquea |
 |---|---|---|
-| `backend` | MySQL 8 de servicio, PHP 8.4 (igual que producción) + pcov, `phpunit --coverage-text`; **falla si las líneas cubiertas bajan de 40 %**; sube `coverage.xml` y resumen en el Job Summary | sí |
-| `frontend` | Node 20, `npm ci && npm run build` | sí |
-| `audit` | `composer audit --locked` y `npm audit` (incluye devDependencies) | sí |
+| `make audit` | `composer audit --locked` y `npm audit` (los dos incluyen dependencias de desarrollo) | cualquier aviso, o si no se puede consultar a Packagist o npm |
+| Backend | `phpunit` sobre un MySQL 8 efímero, con la imagen de producción más pcov (`docker/php/Dockerfile.ci`; pcov no va a producción) | tests que fallan |
+| Cobertura | `backend/tests/check-coverage.php` sobre el reporte clover | **menos de 40 % de líneas** de `backend/app`, o reporte ilegible |
+| Frontend | `npm ci && npm test && npm run build` en Node 20 | tests o build que fallan |
 
-Local: `make test-ci` (el gate del deploy).
+El resultado de la cobertura sale en la consola del deploy: `COBERTURA OK: líneas X% (cubiertas/total), mínimo 40%`. El umbral es `COVERAGE_MIN` en el `Makefile`: subirlo cuando la cobertura real lo permita; no bajarlo.
 
-## Auditoría en el deploy (tarea #649)
+El rollback (`switch-color.sh`, `rollback-remote.sh`) no pasa por la puerta.
 
-`make test-ci` empieza por `make audit`: `composer audit --locked` y `npm audit --omit=dev`. **Cualquier aviso frena el deploy** antes de pushear o taggear (también si no se puede consultar a Packagist o npm). Los paquetes abandonados solo se informan. El 2026-12-08 había 30 avisos en `main` y el deploy no los miraba.
+## Si la auditoría bloquea
 
-- Aviso nuevo: `composer update <paquete> --with-all-dependencies --minimal-changes`, quedándose en parches si se puede (`--with <paquete>:~x.y.0`), y desplegar.
-- Excepción (sin parche o no aplica): agregar el id en `backend/composer.json` → `config.audit.ignore` como `{"<id>": "motivo y fecha de revisión"}`, en un commit propio.
-- Entre deploys lo detecta la métrica `avisos_composer` de la oficina (diaria, sobre el contenedor activo de producción; alerta > 0).
-- El rollback (`switch-color.sh`, `rollback-remote.sh`) no pasa por la auditoría.
+Primero actualizar. Backend: `composer update <paquete> --with-all-dependencies --minimal-changes`, quedándose en parches si se puede (`--with <paquete>:~x.y.0`). Frontend: `npm audit fix` o subir la versión.
 
-## Cobertura (medida el 2026-10-29, tarea #91)
+### Excepciones (sin parche disponible, o el aviso no aplica)
 
-- Backend: **70 tests / 329 aserciones**. Líneas **48,0 % (1393/2904)**, antes 28,4 %.
-- Umbral en CI: **40 % de líneas** (paso "Umbral mínimo de cobertura" del job `backend`). Subirlo cuando la cobertura real lo permita; no bajarlo.
-- Controladores públicos priorizados: Election 98,9 %, Balance 97,4 %, Bcra 100 %, Contract 80,4 % (ya estaba cubierto).
-- Pendientes de bajo cobertura: Rumor 46 %, Settings 20 %, Stadium 15 %, Sitemap 53 %, `BeSoccerService` 7 % (servicio externo, requiere fakes HTTP).
-- Frontend: sin tests ni runner (solo se verifica que compile). Fuera de alcance.
-- Correr cobertura local: la imagen de `make test-ci` no trae pcov; usar `docker-php-ext-enable pcov` en una imagen derivada.
+Siempre explícitas, con motivo, en un commit propio.
 
-## Auditoría de dependencias
+- **Composer:** `backend/composer.json` → `config.audit.ignore`: `{"<id del aviso>": "motivo; revisar AAAA-MM-DD"}`. No vence sola: hay que revisarla en la fecha anotada.
+- **npm** (no permite ignorar por sí mismo): `frontend/audit-exceptions.json`:
+  ```json
+  { "GHSA-xxxx-xxxx-xxxx": { "reason": "sin parche; solo afecta al servidor de desarrollo", "review": "2027-01-15" } }
+  ```
+  Vale hasta la fecha de `review` inclusive; después vuelve a bloquear. La evalúa `frontend/scripts/check-audit.mjs`, que imprime cada excepción en la consola del deploy.
 
-Todos los hallazgos están resueltos y el job `audit` es bloqueante:
+Hoy no hay ninguna excepción.
 
-- `symfony/mime` (CVE-2026-45070): `composer update symfony/mime` (tarea #84).
-- `react-router-dom` 6 → 7.18.5 (GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg): el código solo usa `BrowserRouter`/rutas/hooks básicos, sin cambios de código; build OK.
-- `vite` 5 → 6.4.x y `@vitejs/plugin-react` 4.7 (vite ≤6.4.3 high, esbuild moderate): solo afectaban al servidor de desarrollo.
-- Resultado: `composer audit --locked` y `npm audit` en 0 hallazgos. Si aparece uno nuevo, el CI falla: resolverlo (o justificarlo y documentarlo antes de ignorarlo con una excepción explícita).
+## Entre deploys
+
+La métrica `avisos_composer` de la oficina mira a diario el contenedor activo de producción (alerta > 0). Los avisos de npm se ven en el siguiente `make test-ci`.
+
+## Cobertura (medida el 2026-12-08, tarea #650)
+
+- Backend: líneas **57,95 % (1775/3063)**.
+- Frontend: tests con `node --test` (`frontend/tests/`), sin umbral de cobertura.
+
+## Probado (2026-12-08, tarea #650)
+
+`make deploy` en un clon desechable con un `origin` local. Salió con error y sin crear el tag en los cuatro casos: paquete de composer con avisos, dependencia npm de producción vulnerable, dependencia npm de desarrollo vulnerable y cobertura al 1,6 % (borrando tests). Con la excepción de composer o de npm cargada, `make audit` pasa.
