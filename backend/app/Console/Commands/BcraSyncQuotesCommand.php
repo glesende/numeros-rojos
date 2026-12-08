@@ -3,33 +3,27 @@
 namespace App\Console\Commands;
 
 use App\Services\BcraQuoteSyncService;
-use Illuminate\Console\Command;
 
-class BcraSyncQuotesCommand extends Command
+class BcraSyncQuotesCommand extends BcraSyncCommand
 {
     protected $signature   = 'bcra:sync-quotes';
     protected $description = 'Sincroniza la cotización histórica del dólar contra el BCRA (desde la última guardada hasta hoy)';
 
-    public function handle(): int
+    /** Solo manda mail si falla: una cotización nueva no cuenta como novedad (llegaría cada día hábil). */
+    protected function sync(): void
     {
         $this->info('Iniciando sincronización de cotizaciones USD (BCRA)...');
 
-        try {
-            $report = (new BcraQuoteSyncService())->run();
+        $report = app(BcraQuoteSyncService::class)->run();
 
-            if ($report['from'] === null) {
-                $this->info('Ya está al día, no hay fechas nuevas para consultar.');
-                return 0;
-            }
-
+        if ($report['from'] === null) {
+            $this->info('Ya está al día, no hay fechas nuevas para consultar.');
+        } else {
             $this->info("Rango consultado: {$report['from']} a {$report['to']}");
             $this->info("Cotizaciones recibidas: {$report['fetched']}");
             $this->info("Nuevas: {$report['inserted']} · Actualizadas: {$report['updated']}");
-
-            return 0;
-        } catch (\Throwable $e) {
-            $this->error('Error en la sincronización: ' . $e->getMessage());
-            return 1;
         }
+
+        $this->logMail(false, 'cotizaciones: solo se avisa ante fallos');
     }
 }

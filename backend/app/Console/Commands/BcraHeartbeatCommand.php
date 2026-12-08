@@ -8,15 +8,15 @@ use Illuminate\Console\Command;
 /**
  * Imprime un número para el monitoreo de la oficina (una línea, sin texto extra).
  *   failed      -> cuántos comandos bcra:sync-* tienen una última ejecución fallida (alerta si > 0)
- *   stale-days  -> días desde la última ejecución exitosa más vieja entre bcra:sync-debts y bcra:sync-checks
- *                  (corren el día 1; alerta si > 33). Sin ninguna ejecución registrada todavía, 0.
+ *   stale-days  -> días desde la última ejecución exitosa más vieja entre los tres bcra:sync-*
+ *                  (corren a diario; alerta si > 2). Sin ninguna ejecución registrada todavía, 0.
  */
 class BcraHeartbeatCommand extends Command
 {
     protected $signature   = 'bcra:heartbeat {metric : failed | stale-days}';
     protected $description = 'Métrica del latido de las sincronizaciones BCRA (ver scheduled_job_runs)';
 
-    private const MONTHLY = ['bcra:sync-debts', 'bcra:sync-checks'];
+    private const DAILY = ['bcra:sync-debts', 'bcra:sync-checks', 'bcra:sync-quotes'];
 
     public function handle(): int
     {
@@ -61,7 +61,7 @@ class BcraHeartbeatCommand extends Command
         }
 
         $days = 0;
-        foreach (self::MONTHLY as $command) {
+        foreach (self::DAILY as $command) {
             $lastOk = ScheduledJobRun::where('command', $command)->where('status', 'success')->max('finished_at');
             $since  = \Carbon\Carbon::parse($lastOk ?? $baseline);
             $days   = max($days, (int) $since->diffInDays(now()));

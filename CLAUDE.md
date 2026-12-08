@@ -11,12 +11,15 @@ Portal de transparencia del Club Atlético Independiente (Argentina): economía 
 - **Frontend** `frontend/`: React 18 + Vite 5 + Tailwind 3.4 + Recharts. `src/pages`, `components`, `api/endpoints.js`, `context/AuthContext`.
 - **Contenedores** (`docker-compose.prod.yml`): `api` (nginx + php-fpm + **scheduler** bajo supervisord), `frontend` (nginx con el build), `mysql`, `redis`.
 - **Integraciones externas:** API del BCRA (deudas, cheques rechazados, cotizaciones USD), BeSoccer (stats; opcional, caché en Redis), SMTP (contacto), Google Analytics (`VITE_GA_MEASUREMENT_ID`), monitor de cuentas de X (`MonitorXAccountsCommand`, hoy deshabilitado en el scheduler).
-- **Procesos automatizados** (`backend/app/Console/Kernel.php`, los dispara `php artisan schedule:work` dentro del contenedor `api`, sin cron del host):
+- **Procesos automatizados** (`backend/bootstrap/app.php`, los dispara `php artisan schedule:work` dentro del contenedor `api`, sin cron del host):
   | Comando | Cuándo | Qué hace |
   |---|---|---|
-  | `bcra:sync-debts` | día 1, 03:00 | deudas bancarias del club |
-  | `bcra:sync-checks` | día 1, 03:10 | cheques rechazados |
-  | `bcra:sync-quotes` | lunes 04:00 | cotizaciones USD (`usd_quotes`) |
+  | `bcra:sync-debts` | diario, 03:00 | deudas bancarias del club |
+  | `bcra:sync-checks` | diario, 03:10 | cheques rechazados |
+  | `bcra:sync-quotes` | diario, 04:00 | cotizaciones USD (`usd_quotes`) |
+
+  Horas de Argentina (`app.timezone` = `America/Argentina/Buenos_Aires`; en UTC, 06:00 / 06:10 / 07:00).
+  **Correo a `ADMIN_EMAIL`** (pedido del CEO, 2026-12-08): deudas y cheques solo si hay filas nuevas; los tres si fallan; cotizaciones nunca por datos nuevos.
   Los logs de cada uno van a `storage/logs/bcra-*.log` (volumen `storage-logs`, persiste entre deploys; los de php-fpm y del scheduler, en el volumen `php-logs` → `/var/log/php-fpm/`).
   **Latido:** cada ejecución de un `bcra:sync-*` (programada o manual) queda en la tabla `scheduled_job_runs` (inicio, fin, `status` running/success/failed, `exit_code`; listener `App\Support\RecordScheduledJobRun`). `php artisan bcra:heartbeat failed|stale-days` imprime la métrica que lee el monitoreo de la oficina.
 - Tarjetas para compartir (og:tags + imagen por balance/contrato/lista): ver `docs/compartir.md`.

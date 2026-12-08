@@ -3,9 +3,10 @@
 namespace App\Services;
 
 use App\Models\UsdQuote;
+use App\Support\BcraHttp;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Support\Facades\DB;
 
 class BcraQuoteSyncService
 {
@@ -15,9 +16,9 @@ class BcraQuoteSyncService
 
     private Client $httpClient;
 
-    public function __construct()
+    public function __construct(?Client $httpClient = null)
     {
-        $this->httpClient = new Client(['timeout' => 60]);
+        $this->httpClient = $httpClient ?? new Client(['timeout' => 60]);
     }
 
     /**
@@ -41,26 +42,29 @@ class BcraQuoteSyncService
         $updated  = 0;
         $offset   = 0;
 
-        do {
-            $page = $this->fetchPage($from->toDateString(), $to->toDateString(), $offset);
+        // Todo o nada: la próxima corrida arranca desde la última fecha guardada; una carga a medias dejaría huecos.
+        DB::transaction(function () use ($from, $to, &$offset, &$fetched, &$inserted, &$updated) {
+            do {
+                $page = $this->fetchPage($from->toDateString(), $to->toDateString(), $offset);
 
-            foreach ($page['results'] as $result) {
-                $detalle = $result['detalle'][0] ?? null;
-                if (!$detalle || empty($result['fecha'])) {
-                    continue;
+                foreach ($page['results'] as $result) {
+                    $detalle = $result['detalle'][0] ?? null;
+                    if (!$detalle || empty($result['fecha'])) {
+                        continue;
+                    }
+
+                    $quote = UsdQuote::updateOrCreate(
+                        ['quote_date' => $result['fecha']],
+                        ['rate' => $detalle['tipoCotizacion']]
+                    );
+
+                    $fetched++;
+                    $quote->wasRecentlyCreated ? $inserted++ : $updated++;
                 }
 
-                $quote = UsdQuote::updateOrCreate(
-                    ['quote_date' => $result['fecha']],
-                    ['rate' => $detalle['tipoCotizacion']]
-                );
-
-                $fetched++;
-                $quote->wasRecentlyCreated ? $inserted++ : $updated++;
-            }
-
-            $offset += self::PAGE_LIMIT;
-        } while ($offset < $page['count']);
+                $offset += self::PAGE_LIMIT;
+            } while ($offset < $page['count']);
+        });
 
         return [
             'from'     => $from->toDateString(),
@@ -73,24 +77,18 @@ class BcraQuoteSyncService
 
     private function fetchPage(string $from, string $to, int $offset): array
     {
-        try {
-            $response = $this->httpClient->get(self::BASE_URL, [
-                'query' => [
-                    'fechaDesde' => $from,
-                    'fechaHasta' => $to,
-                    'offset'     => $offset,
-                    'limit'      => self::PAGE_LIMIT,
-                ],
-            ]);
+        $data = BcraHttp::get($this->httpClient, self::BASE_URL, [
+            'query' => [
+                'fechaDesde' => $from,
+                'fechaHasta' => $to,
+                'offset'     => $offset,
+                'limit'      => self::PAGE_LIMIT,
+            ],
+        ], 'cotizaciones');
 
-            $data = json_decode($response->getBody()->getContents(), true) ?? [];
-
-            return [
-                'results' => $data['results'] ?? [],
-                'count'   => $data['metadata']['resultset']['count'] ?? 0,
-            ];
-        } catch (GuzzleException $e) {
-            throw new \RuntimeException('Error al consultar cotizaciones del BCRA: ' . $e->getMessage());
-        }
+        return [
+            'results' => $data['results'],
+            'count'   => $data['metadata']['resultset']['count'] ?? 0,
+        ];
     }
 }

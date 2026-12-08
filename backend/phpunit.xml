@@ -18,5 +18,6 @@
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="numeros_rojos_testing"/>
         <env name="CACHE_DRIVER" value="array"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
     </php>
 </phpunit>

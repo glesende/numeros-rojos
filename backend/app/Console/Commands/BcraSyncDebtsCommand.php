@@ -3,35 +3,45 @@
 namespace App\Console\Commands;
 
 use App\Services\BcraDebtSyncService;
-use Illuminate\Console\Command;
 
-class BcraSyncDebtsCommand extends Command
+class BcraSyncDebtsCommand extends BcraSyncCommand
 {
     protected $signature   = 'bcra:sync-debts';
     protected $description = 'Sincroniza la deuda bancaria histórica del CUIT configurado contra el BCRA';
 
-    public function handle(): int
+    protected function sync(): void
     {
         $this->info('Iniciando sincronización de deudas bancarias (BCRA)...');
 
-        try {
-            $report = (new BcraDebtSyncService())->run();
+        $report = app(BcraDebtSyncService::class)->run();
 
-            if ($report === null) {
-                $this->warn('No hay CUIT configurado en Configuración → Banco Central. Nada para hacer.');
-                return 0;
-            }
-
-            $this->info("CUIT consultado: {$report['identifier']}");
-            $this->info("Períodos recibidos: {$report['periods']}");
-            $this->info("Filas recibidas: {$report['rows_seen']}");
-            $this->info("Filas nuevas: {$report['rows_inserted']}");
-            $this->info('Sincronización finalizada. Se ha enviado el reporte por email.');
-
-            return 0;
-        } catch (\Throwable $e) {
-            $this->error('Error en la sincronización: ' . $e->getMessage());
-            return 1;
+        if ($report === null) {
+            $this->warn('No hay CUIT configurado en Configuración → Banco Central. Nada para hacer.');
+            $this->logMail(false, 'sin CUIT configurado');
+            return;
         }
+
+        $this->info("CUIT consultado: {$report['identifier']}");
+        $this->info("Períodos recibidos: {$report['periods']}");
+        $this->info("Filas recibidas: {$report['rows_seen']}");
+        $this->info("Filas nuevas: {$report['rows_inserted']}");
+
+        if ($report['rows_inserted'] > 0) {
+            $this->notifyNews('Números Rojos – BCRA: nuevas deudas registradas', implode("\n", [
+                'SINCRONIZACIÓN DE DEUDAS BANCARIAS (BCRA)',
+                str_repeat('─', 60),
+                '',
+                "CUIT consultado    : {$report['identifier']}",
+                "Períodos recibidos  : {$report['periods']}",
+                "Filas recibidas     : {$report['rows_seen']}",
+                "Filas nuevas        : {$report['rows_inserted']}",
+                '',
+                'Se insertaron registros nuevos de deuda bancaria.',
+            ]), $report['new_rows']);
+        } else {
+            $this->logMail(false, 'sin novedades');
+        }
+
+        $this->info('Sincronización finalizada.');
     }
 }
