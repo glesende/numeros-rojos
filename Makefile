@@ -65,17 +65,20 @@ test: ## Run backend tests (sobre numeros_rojos_testing, nunca la base de desarr
 
 CI_IMAGE ?= numeros-rojos-ci-api
 CI_NET := numeros-rojos-ci-$(shell echo $$$$)
+# Líneas cubiertas mínimas del backend (%). Subirlo cuando la cobertura real lo permita; no bajarlo.
+COVERAGE_MIN ?= 40
 
 benchmark-accesos: ## Benchmark local QR vs facial (Chrome headless, cámara sintética): make benchmark-accesos [N=100] [GL=swiftshader|default]
 	@cd frontend && npm ci --no-audit --no-fund && cd ../scripts/benchmark-accesos && npm install --no-audit --no-fund
 	@cd scripts/benchmark-accesos && node run.mjs --n $(or $(N),100) --gl $(or $(GL),swiftshader) --out ../../docs/benchmark-accesos/$(if $(filter default,$(GL)),gpu,software-gl)
 
-audit: ## Avisos de seguridad de dependencias de producción (composer + npm); parte de test-ci, ver docs/ci.md
+audit: ## Avisos de seguridad de todas las dependencias (composer + npm); parte de test-ci, ver docs/ci.md
 	docker build -q -f docker/php/Dockerfile -t $(CI_IMAGE) .
 	docker run --rm -w /var/www/html --entrypoint composer $(CI_IMAGE) audit --locked --abandoned=report
-	docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD/frontend:/app:ro" -w /app node:20-alpine npm audit --omit=dev
+	docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD/frontend:/app:ro" -w /app node:20-alpine sh -c 'npm audit --json | node scripts/check-audit.mjs'
 
-test-ci: audit ## Auditoría + tests backend (MySQL efímero) + build frontend en contenedores, sin tocar el stack; gate de make deploy
+test-ci: audit ## Auditoría + tests backend con cobertura mínima (MySQL efímero) + tests y build del frontend, sin tocar el stack; gate de make deploy
+	docker build -q -f docker/php/Dockerfile.ci --build-arg BASE=$(CI_IMAGE) -t $(CI_IMAGE)-cov docker/php
 	@set -e; \
 	trap 'docker rm -f $(CI_NET)-mysql >/dev/null 2>&1; docker network rm $(CI_NET) >/dev/null 2>&1' EXIT; \
 	docker network create $(CI_NET) >/dev/null; \
@@ -87,7 +90,7 @@ test-ci: audit ## Auditoría + tests backend (MySQL efímero) + build frontend e
 	until [ "$$(docker inspect -f '{{.State.Health.Status}}' $(CI_NET)-mysql)" = healthy ]; do sleep 2; done; \
 	docker run --rm --network $(CI_NET) -e DB_HOST=mysql -e DB_USERNAME=app -e DB_PASSWORD=secret -e DB_DATABASE=numeros_rojos \
 		-e JWT_SECRET=ci-test-secret-0123456789abcdef0123456789abcdef -e APP_KEY=base64:$$(head -c 32 /dev/zero | base64) \
-		-w /var/www/html --entrypoint php $(CI_IMAGE) vendor/bin/phpunit; \
+		-w /var/www/html --entrypoint sh $(CI_IMAGE)-cov -c 'vendor/bin/phpunit --coverage-clover=/tmp/clover.xml && php tests/check-coverage.php /tmp/clover.xml $(COVERAGE_MIN)'; \
 	docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$$PWD/frontend:/app" -w /app node:20-alpine sh -c 'npm ci --no-audit --no-fund && npm test && npm run build'
 
 key-generate: ## Generate JWT secret
