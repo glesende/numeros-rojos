@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PlayerExtra;
 use App\Models\Setting;
+use App\Support\SecretRedactor;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -18,10 +19,10 @@ class BeSoccerService
     private int $cacheTtlMin;
     private int $cacheTtlMax;
 
-    public function __construct()
+    public function __construct(?Client $client = null)
     {
         $this->baseUrl = config('besoccer.base_url');
-        $this->client = new Client([
+        $this->client = $client ?? new Client([
             'timeout' => 15,
         ]);
         $settingKey = Setting::get('besoccer_api_key');
@@ -187,19 +188,21 @@ class BeSoccerService
     private function request(string $endpoint, array $params = []): array
     {
         try {
-            $params['key'] = $this->apiKey;
-
             $url = rtrim($this->baseUrl, '/') . $endpoint;
 
             $response = $this->client->get($url, [
-                'query' => $params,
+                // La clave se agrega solo aquí: $params se registra en el log si falla
+                'query' => $params + ['key' => $this->apiKey],
             ]);
 
             $data = json_decode($response->getBody()->getContents(), true);
 
             return $this->transformResponse($data);
         } catch (GuzzleException $e) {
-            Log::error("BeSoccer API error: {$e->getMessage()}", [
+            // El mensaje de Guzzle/cURL incluye la URL completa, con la clave
+            $message = SecretRedactor::redact($e->getMessage());
+
+            Log::error("BeSoccer API error: {$message}", [
                 'endpoint' => $endpoint,
                 'params'   => $params,
             ]);
@@ -207,7 +210,7 @@ class BeSoccerService
             return [
                 'success' => false,
                 'error'   => 'No se pudo obtener datos de BeSoccer',
-                'detail'  => app()->environment('local') ? $e->getMessage() : null,
+                'detail'  => app()->environment('local') ? $message : null,
             ];
         }
     }
