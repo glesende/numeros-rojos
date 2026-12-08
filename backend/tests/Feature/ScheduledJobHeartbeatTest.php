@@ -69,8 +69,21 @@ class ScheduledJobHeartbeatTest extends TestCase
         ScheduledJobRun::create(['command' => 'bcra:sync-debts', 'status' => 'success', 'started_at' => now()->subDays(40), 'finished_at' => now()->subDays(40), 'exit_code' => 0]);
         ScheduledJobRun::create(['command' => 'bcra:sync-checks', 'status' => 'success', 'started_at' => now()->subDays(3), 'finished_at' => now()->subDays(3), 'exit_code' => 0]);
 
+        ScheduledJobRun::create(['command' => 'bcra:sync-quotes', 'status' => 'success', 'started_at' => now(), 'finished_at' => now(), 'exit_code' => 0]);
+
         Artisan::call('bcra:heartbeat', ['metric' => 'stale-days']);
 
         $this->assertSame('40', trim(Artisan::output()));
+    }
+
+    public function test_stale_days_tambien_vigila_las_cotizaciones(): void
+    {
+        foreach (['bcra:sync-debts' => 0, 'bcra:sync-checks' => 0, 'bcra:sync-quotes' => 5] as $command => $daysAgo) {
+            ScheduledJobRun::create(['command' => $command, 'status' => 'success', 'started_at' => now()->subDays($daysAgo), 'finished_at' => now()->subDays($daysAgo), 'exit_code' => 0]);
+        }
+
+        Artisan::call('bcra:heartbeat', ['metric' => 'stale-days']);
+
+        $this->assertSame('5', trim(Artisan::output()));
     }
 }

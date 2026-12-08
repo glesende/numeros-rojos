@@ -40,16 +40,18 @@ return Application::configure(basePath: dirname(__DIR__))
         //    ->dailyAt('08:10')
         //    ->appendOutputTo(storage_path('logs/twitter-monitor.log'));
 
+        // Diarias. La hora es la de config('app.timezone') (America/Argentina/Buenos_Aires, UTC-3):
+        // 03:00 / 03:10 / 04:00 ART = 06:00 / 06:10 / 07:00 UTC. Solo mandan mail con novedades o si fallan.
         $schedule->command('bcra:sync-debts')
-            ->monthlyOn(1, '03:00')
+            ->dailyAt('03:00')
             ->appendOutputTo(storage_path('logs/bcra-debts.log'));
 
         $schedule->command('bcra:sync-checks')
-            ->monthlyOn(1, '03:10')
+            ->dailyAt('03:10')
             ->appendOutputTo(storage_path('logs/bcra-checks.log'));
 
         $schedule->command('bcra:sync-quotes')
-            ->weeklyOn(1, '04:00')
+            ->dailyAt('04:00')
             ->appendOutputTo(storage_path('logs/bcra-quotes.log'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -13,7 +13,14 @@ return [
             'password'   => env('MAIL_PASSWORD'),
             'timeout'    => null,
         ],
+
+        'array' => [
+            'transport' => 'array',
+        ],
     ],
+
+    // Destinatario de los avisos operativos (novedades y fallos de las sincronizaciones).
+    'admin_address' => env('ADMIN_EMAIL'),
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'noreply@numerosrojos.ar'),
