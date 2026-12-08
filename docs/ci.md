@@ -8,7 +8,16 @@ Workflow: `.github/workflows/ci.yml`. Corre en cada PR y en cada push a `main`.
 | `frontend` | Node 20, `npm ci && npm run build` | sí |
 | `audit` | `composer audit --locked` y `npm audit` (incluye devDependencies) | sí |
 
-Local: `make test-ci` (mismo gate que el deploy).
+Local: `make test-ci` (el gate del deploy).
+
+## Auditoría en el deploy (tarea #649)
+
+`make test-ci` empieza por `make audit`: `composer audit --locked` y `npm audit --omit=dev`. **Cualquier aviso frena el deploy** antes de pushear o taggear (también si no se puede consultar a Packagist o npm). Los paquetes abandonados solo se informan. El 2026-12-08 había 30 avisos en `main` y el deploy no los miraba.
+
+- Aviso nuevo: `composer update <paquete> --with-all-dependencies --minimal-changes`, quedándose en parches si se puede (`--with <paquete>:~x.y.0`), y desplegar.
+- Excepción (sin parche o no aplica): agregar el id en `backend/composer.json` → `config.audit.ignore` como `{"<id>": "motivo y fecha de revisión"}`, en un commit propio.
+- Entre deploys lo detecta la métrica `avisos_composer` de la oficina (diaria, sobre el contenedor activo de producción; alerta > 0).
+- El rollback (`switch-color.sh`, `rollback-remote.sh`) no pasa por la auditoría.
 
 ## Cobertura (medida el 2026-10-29, tarea #91)
 
