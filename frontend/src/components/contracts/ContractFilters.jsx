@@ -9,7 +9,7 @@ const STATUS_OPTIONS = [
   { value: 'vencido', label: 'Terminados' },
 ];
 
-const DROPDOWN_KEYS = ['validity', 'loan', 'date_from', 'date_to', 'expire_from', 'expire_to', 'is_academy', 'representative'];
+const DROPDOWN_KEYS = ['validity', 'loan', 'loan_return', 'date_from', 'date_to', 'expire_from', 'expire_to', 'is_academy', 'representative'];
 
 export default function ContractFilters({ filters, onFilter, onReset }) {
   const [representatives, setRepresentatives] = useState([]);
@@ -67,6 +67,18 @@ export default function ContractFilters({ filters, onFilter, onReset }) {
             <option value="">Todos</option>
             <option value="1">A préstamo</option>
             <option value="0">Sin préstamo</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-500 mb-1">Vuelve de préstamo</label>
+          <select
+            value={filters.loan_return || ''}
+            onChange={(e) => onFilter('loan_return', e.target.value || null)}
+            className="input-field"
+          >
+            <option value="">Todos</option>
+            <option value="6m">Próximos 6 meses</option>
+            <option value="12m">Próximos 12 meses</option>
           </select>
         </div>
         <div>

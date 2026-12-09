@@ -145,6 +145,24 @@ class Contract extends Model
         };
     }
 
+    /**
+     * Contracts whose loan ends (player returns to the club) within the given window.
+     */
+    public function scopeLoanReturn($query, ?string $window): mixed
+    {
+        $months = ['6m' => 6, '12m' => 12][$window ?? ''] ?? null;
+        if ($months === null) {
+            return $query;
+        }
+
+        $today = Carbon::now()->startOfDay();
+        $untilExpr = "JSON_UNQUOTE(JSON_EXTRACT(loan, '$.until'))";
+
+        return $query->whereNotNull('loan')
+            ->whereRaw("{$untilExpr} >= ?", [$today->toDateString()])
+            ->whereRaw("{$untilExpr} <= ?", [$today->copy()->addMonths($months)->toDateString()]);
+    }
+
     public function scopeCurrency($query, ?string $currency): mixed
     {
         if ($currency === null) {

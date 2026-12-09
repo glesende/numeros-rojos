@@ -12,7 +12,6 @@ import BalanceLineChart from '../components/balances/BalanceLineChart';
 import StatsWidget from '../components/stats/StatsWidget';
 import useSectionSettings from '../hooks/useSectionSettings';
 import { translatePosition } from '../utils/positions';
-import ContractWidgets from '../components/contracts/ContractWidgets';
 import OfficialBadge from '../components/OfficialBadge';
 import SourceLabel from '../components/SourceLabel';
 import PlayerAvatar from '../components/PlayerAvatar';
@@ -20,13 +19,6 @@ import { useDragScroll } from '../hooks/useDragScroll';
 
 const RUMOR_ROLE_LABELS = { '1': 'Arqueros', '2': 'Defensores', '3': 'Mediocampistas', '4': 'Delanteros' };
 const RUMOR_ROLE_ORDER = ['1', '2', '3', '4'];
-
-const VIGENCIA_OPTIONS = [
-  { value: '6m', label: '6 meses', days: 180 },
-  { value: '12m', label: '12 meses', days: 365 },
-  { value: '18m', label: '18 meses', days: 540 },
-  { value: '24m', label: '24 meses', days: 730 },
-];
 
 function formatDate(dateStr) {
   if (!dateStr) return '-';
@@ -44,118 +36,64 @@ function getDaysUntil(dateStr) {
   return Math.round((expiry - today) / (1000 * 60 * 60 * 24));
 }
 
-function ContractCard({ contract, onClick }) {
-  const effectiveEnd = contract.termination_date || contract.expiration_date;
-  const days = getDaysUntil(effectiveEnd);
-  const expired = days < 0;
-  const soon = days >= 0 && days <= 60;
-  const rescindido = !!contract.termination_date;
-  const clickable = !!contract.external_id && !!onClick;
+function sixMonthsFromToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setMonth(d.getMonth() + 6);
+  return d;
+}
 
+function isWithinNextSixMonths(dateStr) {
+  if (!dateStr) return false;
+  const days = getDaysUntil(dateStr);
+  return days >= 0 && new Date(dateStr) <= sixMonthsFromToday();
+}
+
+function daysLabel(days) {
+  if (days === 0) return 'hoy';
+  if (days === 1) return 'mañana';
+  return `en ${days} días`;
+}
+
+function ContractRow({ contract, date, detail, onClick }) {
+  const days = getDaysUntil(date);
+  const clickable = !!onClick;
   return (
-    <div
-      className={`flex-shrink-0 w-60 snap-start card p-4 hover:shadow-md hover:border-rojo/20 transition-all duration-200 flex flex-col gap-3 ${clickable ? 'cursor-pointer' : ''}`}
-      onClick={clickable ? onClick : undefined}
-    >
-      <div className="flex items-center gap-3">
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={!clickable}
+        className={`w-full flex items-center gap-3 py-2 text-left rounded-lg transition-colors ${clickable ? 'hover:bg-gray-50 cursor-pointer' : 'cursor-default'}`}
+      >
         <PlayerAvatar src={contract.player_avatar} alt={contract.full_name} />
-        <div className="overflow-hidden flex-1">
-          <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-2">
-            {contract.full_name}
-          </p>
-          {Array.isArray(contract.positions) && contract.positions.length > 0 && (
-            <div className="text-xs text-gray-400 mt-0.5">
-              {contract.positions.map((p, i) => (
-                <p key={i}>{translatePosition(p.pos)}</p>
-              ))}
-            </div>
-          )}
-          {contract.loan && (
-            <span className="text-xs font-semibold text-prestamo">A préstamo en {contract.loan.club}</span>
-          )}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-gray-900 truncate">{contract.full_name}</p>
+          {detail && <p className="text-xs text-gray-500 truncate">{detail}</p>}
         </div>
-      </div>
+        <div className="text-right flex-shrink-0">
+          <p className="font-mono text-xs text-gray-700">{formatDate(date)}</p>
+          <p className={`text-xs ${days <= 60 ? 'text-yellow-600 font-semibold' : 'text-gray-400'}`}>{daysLabel(days)}</p>
+        </div>
+      </button>
+    </li>
+  );
+}
 
-      <div className="space-y-1.5 text-sm flex-1">
-        {contract.loan?.until && (
-          <div className="flex justify-between items-center">
-            <span className="text-gray-500 text-xs">A préstamo hasta</span>
-            <span className="font-mono text-xs text-prestamo">{formatDate(contract.loan.until)}</span>
-          </div>
-        )}
-        {contract.loan?.clauses?.length > 0 && (
-          <div className="flex flex-col gap-0.5">
-            {contract.loan.clauses.map((clause, i) => (
-              <span key={i} className="text-xs text-prestamo">— {clause}</span>
-            ))}
-          </div>
-        )}
-        {contract.signing_date && (
-          <div className="flex justify-between items-center">
-            <span className="text-gray-500 text-xs">Firma</span>
-            <span className="font-mono text-xs text-gray-700">{formatDate(contract.signing_date)}</span>
-          </div>
-        )}
-        <div className="flex justify-between items-center">
-          <span className="text-gray-500 text-xs">{rescindido ? 'Rescisión' : 'Vence'}</span>
-          <span className={`font-mono text-xs ${expired ? 'text-red-600' : soon ? 'text-yellow-600' : 'text-gray-700'}`}>
-            {formatDate(effectiveEnd)}
-          </span>
-        </div>
-        {contract.club_pass_percentage !== null && (
-          <div className="flex justify-between items-center">
-            <span className="text-gray-500 text-xs">% Pase</span>
-            <span className="font-mono text-xs">{contract.club_pass_percentage}%</span>
-          </div>
-        )}
-        {contract.estimated_salary && (
-          <div className="flex justify-between items-center">
-            <span className="text-gray-500 text-xs">Salario est.</span>
-            <span className="font-mono text-xs">
-              {new Intl.NumberFormat('es-AR', {
-                style: 'currency',
-                currency: contract.currency || 'USD',
-                maximumFractionDigits: 0,
-              }).format(contract.estimated_salary)}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {Array.isArray(contract.clauses) && contract.clauses.length > 0 && (
-        <div className="pt-1 border-t border-gray-100">
-          <p className="text-xs text-gray-400 mb-1">Cláusulas</p>
-          <ul className="text-xs text-gray-600 space-y-0.5">
-            {contract.clauses.slice(0, 2).map((clause, i) => (
-              <li key={i} className="bg-gray-50 px-2 py-1 rounded break-words">
-                {clause}
-              </li>
-            ))}
-            {contract.clauses.length > 2 && (
-              <li className="text-gray-400">+{contract.clauses.length - 2} más</li>
-            )}
-          </ul>
-        </div>
+function ContractList({ title, items, emptyText, linkTo, renderRow }) {
+  return (
+    <div className="flex flex-col">
+      <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-2">
+        {title} <span className="text-gray-400 font-semibold">({items.length})</span>
+      </h3>
+      {items.length === 0 ? (
+        <p className="text-sm text-gray-500 py-4">{emptyText}</p>
+      ) : (
+        <ul className="divide-y divide-gray-100">{items.map(renderRow)}</ul>
       )}
-
-      {Array.isArray(contract.links) && contract.links.length > 0 && (
-        <div className="pt-1 border-t border-gray-100">
-          <p className="text-xs text-gray-400 mb-1">Fuentes</p>
-          <ul className="text-xs text-gray-600 space-y-0.5">
-            {contract.links.slice(0, 2).map((link, i) => (
-              <li key={i} className="flex items-center gap-1">
-                <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-rojo hover:underline truncate">
-                  <SourceLabel url={link.url} />
-                </a>
-                {link.official && <OfficialBadge />}
-              </li>
-            ))}
-            {contract.links.length > 2 && (
-              <li className="text-gray-400">+{contract.links.length - 2} más</li>
-            )}
-          </ul>
-        </div>
-      )}
+      <Link to={linkTo} className="mt-3 text-sm text-rojo hover:underline font-medium">
+        Ver en contratos →
+      </Link>
     </div>
   );
 }
@@ -378,8 +316,6 @@ function ContactForm() {
 }
 
 export default function HomePage() {
-  const [vigencia, setVigencia] = useState('');
-  const [searchInput, setSearchInput] = useState('');
   const [contracts, setContracts] = useState([]);
   const [contractTotals, setContractTotals] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -396,11 +332,9 @@ export default function HomePage() {
   const [selectedContractPlayer, setSelectedContractPlayer] = useState(null);
   const [selectedRumorPlayer, setSelectedRumorPlayer] = useState(null);
   const [recentMoves, setRecentMoves] = useState({ altas: [], bajas: [] });
-  const [moveFilter, setMoveFilter] = useState(null);
   const { sections } = useSectionSettings();
   const rumoresCarousel = useDragScroll();
   const eleccionesCarousel = useDragScroll();
-  const contratosCarousel = useDragScroll();
   const derechosCarousel = useDragScroll();
 
   const fetchContracts = useCallback(() => {
@@ -467,37 +401,28 @@ export default function HomePage() {
       .finally(() => setElectionsLoading(false));
   }, [sections.section_elecciones_enabled]);
 
-  const filteredContracts = useMemo(() => {
-    let result = contracts;
+  const expiringContracts = useMemo(
+    () =>
+      contracts
+        .filter((c) => isWithinNextSixMonths(c.termination_date || c.expiration_date))
+        .sort((a, b) =>
+          new Date(a.termination_date || a.expiration_date) - new Date(b.termination_date || b.expiration_date)
+        ),
+    [contracts]
+  );
 
-    result = result.filter((c) => {
-      const days = getDaysUntil(c.expiration_date);
-      return days > -30;
-    });
+  const returningFromLoan = useMemo(
+    () =>
+      contracts
+        .filter((c) => c.loan && isWithinNextSixMonths(c.loan.until))
+        .sort((a, b) => new Date(a.loan.until) - new Date(b.loan.until)),
+    [contracts]
+  );
 
-    if (searchInput.trim()) {
-      const normalize = (str) =>
-        str?.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') ?? '';
-      const query = normalize(searchInput);
-      result = result.filter(
-        (c) =>
-          normalize(c.full_name).includes(query) ||
-          normalize(c.club_name).includes(query)
-      );
-    }
-
-    if (vigencia) {
-      const option = VIGENCIA_OPTIONS.find((o) => o.value === vigencia);
-      if (option) {
-        result = result.filter((c) => {
-          const days = getDaysUntil(c.expiration_date);
-          return days >= 0 && days <= option.days;
-        });
-      }
-    }
-
-    return result;
-  }, [contracts, searchInput, vigencia]);
+  const openContractPlayer = (c) =>
+    c.external_id
+      ? () => setSelectedContractPlayer({ id: c.external_id, nick: c.full_name, image: c.player_avatar })
+      : undefined;
 
   const rumorsByRole = useMemo(
     () =>
@@ -509,15 +434,6 @@ export default function HomePage() {
   );
   const rolesWithRumors = RUMOR_ROLE_ORDER.filter((r) => (rumorsByRole[r] || []).length > 0);
   const displayedRumors = activeRumorRole !== null ? (rumorsByRole[activeRumorRole] || []) : rumors;
-
-  const handleVigenciaClick = (value) => {
-    setVigencia(vigencia === value ? '' : value);
-  };
-
-  const handleClear = () => {
-    setSearchInput('');
-    setVigencia('');
-  };
 
   return (
     <>
@@ -780,7 +696,21 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ContractWidgets stats={contractTotals} />
+          {contractTotals && (
+            <p className="text-sm text-gray-500 -mt-2 mb-5">
+              <Link to="/contratos" className="font-semibold text-gray-900 hover:text-rojo hover:underline">
+                {contractTotals.total_contratos} contratos vigentes
+              </Link>
+              {contractTotals.jugadores_prestamo > 0 && (
+                <>
+                  {' · '}
+                  <Link to="/contratos?loan=1" className="font-semibold text-gray-900 hover:text-rojo hover:underline">
+                    {contractTotals.jugadores_prestamo} jugadores a préstamo
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
 
           {/* Últimas novedades */}
           {(() => {
@@ -791,38 +721,14 @@ export default function HomePage() {
 
             if (allMoves.length === 0) return null;
 
-            const combinedMoves = moveFilter ? allMoves.filter((m) => m.tipo === moveFilter) : allMoves;
-
             return (
-              <div className="mb-5">
-                <p className="text-xs font-medium text-gray-500 mb-2">Últimas novedades</p>
-                <div className="flex gap-2 mb-3">
-                  <button
-                    onClick={() => setMoveFilter(moveFilter === 'alta' ? null : 'alta')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
-                      moveFilter === 'alta'
-                        ? 'bg-green-600 text-white border-green-600'
-                        : 'bg-white text-gray-700 border-gray-200 hover:border-green-400 hover:text-green-700'
-                    }`}
-                  >
-                    Altas
-                  </button>
-                  <button
-                    onClick={() => setMoveFilter(moveFilter === 'baja' ? null : 'baja')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
-                      moveFilter === 'baja'
-                        ? 'bg-rojo text-white border-rojo'
-                        : 'bg-white text-gray-700 border-gray-200 hover:border-rojo/40 hover:text-rojo'
-                    }`}
-                  >
-                    Bajas
-                  </button>
-                </div>
+              <div className="mb-6">
+                <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-3">Últimas novedades</h3>
                 <div className="flex gap-4 overflow-x-auto pb-1">
-                  {combinedMoves.map((item) => (
+                  {allMoves.map((item) => (
                     <div
                       key={`${item.tipo}-${item.id}`}
-                      onClick={item.external_id ? () => setSelectedContractPlayer({ id: item.external_id, nick: item.full_name, image: item.player_avatar }) : undefined}
+                      onClick={openContractPlayer(item)}
                       className={`flex flex-col items-center gap-1.5 flex-shrink-0 w-24 group ${item.external_id ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       <div className="relative">
@@ -847,74 +753,43 @@ export default function HomePage() {
             );
           })()}
 
-          {/* Vigencia buttons */}
-          <div className="mb-4">
-          <p className="text-xs font-medium text-gray-500 mb-2">Vencimiento</p>
-          <div className="flex gap-2 flex-wrap">
-            {VIGENCIA_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => handleVigenciaClick(opt.value)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
-                  vigencia === opt.value
-                    ? 'bg-rojo text-white border-rojo'
-                    : 'bg-white text-gray-700 border-gray-200 hover:border-rojo/40 hover:text-rojo'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          </div>
-
-          {/* Search bar */}
-          <form onSubmit={(e) => e.preventDefault()} className="flex gap-2 mb-6">
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Buscar jugador..."
-              className="input-field flex-1"
-            />
-            {(vigencia || searchInput) && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="px-4 py-2 rounded-full text-sm font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 border border-transparent transition-all whitespace-nowrap"
-              >
-                Limpiar
-              </button>
-            )}
-          </form>
-
           {loading ? (
             <div className="py-12">
               <Loader />
             </div>
-          ) : filteredContracts.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              No se encontraron contratos con los filtros seleccionados.
-            </div>
           ) : (
-            <>
-              <p className="text-sm text-gray-500 mb-3">{filteredContracts.length} contratos encontrados</p>
-              <div
-                ref={contratosCarousel.ref}
-                className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory cursor-grab select-none"
-                onMouseDown={contratosCarousel.onMouseDown}
-                onMouseUp={contratosCarousel.onMouseUp}
-                onMouseLeave={contratosCarousel.onMouseLeave}
-                onMouseMove={contratosCarousel.onMouseMove}
-              >
-                {filteredContracts.map((c) => (
-                  <ContractCard
+            <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+              <ContractList
+                title="Terminan en los próximos 6 meses"
+                items={expiringContracts}
+                emptyText="Ningún contrato termina en los próximos 6 meses."
+                linkTo="/contratos?validity=6m"
+                renderRow={(c) => (
+                  <ContractRow
                     key={c.id}
                     contract={c}
-                    onClick={c.external_id ? () => setSelectedContractPlayer({ id: c.external_id, nick: c.full_name, image: c.player_avatar }) : undefined}
+                    date={c.termination_date || c.expiration_date}
+                    detail={c.termination_date ? 'Rescisión' : c.loan ? `A préstamo en ${c.loan.club}` : null}
+                    onClick={openContractPlayer(c)}
                   />
-                ))}
-              </div>
-            </>
+                )}
+              />
+              <ContractList
+                title="Vuelven de préstamo en los próximos 6 meses"
+                items={returningFromLoan}
+                emptyText="Ningún jugador vuelve de préstamo en los próximos 6 meses."
+                linkTo="/contratos?loan_return=6m"
+                renderRow={(c) => (
+                  <ContractRow
+                    key={c.id}
+                    contract={c}
+                    date={c.loan.until}
+                    detail={`A préstamo en ${c.loan.club}`}
+                    onClick={openContractPlayer(c)}
+                  />
+                )}
+              />
+            </div>
           )}
         </div>
         </section>
