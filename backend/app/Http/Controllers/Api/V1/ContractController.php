@@ -173,21 +173,24 @@ class ContractController extends Controller
         ]);
     }
 
+    /** Ventana de "Últimas novedades" (altas y bajas) en la landing. */
+    private const RECENT_MOVES_MONTHS = 7;
+
     public function recentMoves(): JsonResponse
     {
-        $fiveMonthsAgo = Carbon::now()->subMonths(5)->startOfDay();
+        $since = Carbon::now()->subMonths(self::RECENT_MOVES_MONTHS)->startOfDay();
 
         $altasPorFirma = Contract::query()
             ->whereNull('parent_id')
             ->whereNotNull('signing_date')
-            ->where('signing_date', '>=', $fiveMonthsAgo)
+            ->where('signing_date', '>=', $since)
             ->get()
             ->map(fn($c) => array_merge($this->enrichWithPlayerAvatar($c->toArray()), ['tipo' => 'alta']));
 
         $altasPorRegresoDePrestamo = Contract::query()
             ->whereNull('parent_id')
             ->whereNotNull('loan_return_date')
-            ->where('loan_return_date', '>=', $fiveMonthsAgo)
+            ->where('loan_return_date', '>=', $since)
             ->get()
             ->map(fn($c) => array_merge($this->enrichWithPlayerAvatar($c->toArray()), ['tipo' => 'alta']));
 
@@ -200,14 +203,14 @@ class ContractController extends Controller
         $bajasPorTerminacion = Contract::query()
             ->whereNull('parent_id')
             ->whereNotNull('termination_date')
-            ->where('termination_date', '>=', $fiveMonthsAgo)
+            ->where('termination_date', '>=', $since)
             ->get()
             ->map(fn($c) => array_merge($this->enrichWithPlayerAvatar($c->toArray()), ['tipo' => 'baja']));
 
         $bajasPorPrestamo = Contract::query()
             ->whereNull('parent_id')
             ->whereNotNull('loan_date')
-            ->where('loan_date', '>=', $fiveMonthsAgo)
+            ->where('loan_date', '>=', $since)
             ->get()
             ->map(fn($c) => array_merge($this->enrichWithPlayerAvatar($c->toArray()), ['tipo' => 'baja']));
 
