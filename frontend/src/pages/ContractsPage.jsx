@@ -6,11 +6,11 @@ import { useInfiniteList } from '../hooks/useInfiniteList';
 import { usePageMeta } from '../hooks/usePageMeta';
 import ContractFilters from '../components/contracts/ContractFilters';
 import ContractTable from '../components/contracts/ContractTable';
-import ContractTotalsCard from '../components/contracts/ContractTotalsCard';
+import ContractWidgets from '../components/contracts/ContractWidgets';
 import Loader from '../components/common/Loader';
 import ErrorMessage from '../components/common/ErrorMessage';
 
-const CONTRACT_FILTER_KEYS = ['search', 'status', 'validity', 'loan', 'date_from', 'date_to', 'expire_from', 'expire_to', 'is_academy', 'representative'];
+const CONTRACT_FILTER_KEYS = ['search', 'status', 'validity', 'loan', 'loan_return', 'date_from', 'date_to', 'expire_from', 'expire_to', 'is_academy', 'representative'];
 const ALLOWED_SORT_FIELDS = ['expiration_date', 'signing_date'];
 
 export default function ContractsPage() {
@@ -28,11 +28,17 @@ export default function ContractsPage() {
     : 'expiration_date';
   const initialSortDir = searchParams.get('sort_dir') === 'asc' ? 'asc' : 'desc';
 
-  const { filters, updateFilter, resetFilters, cleanParams } = useFilters({
+  const { filters, updateFilter, cleanParams } = useFilters({
     ...initialFilters,
     sort_by: initialSortBy,
     sort_dir: initialSortDir,
   });
+
+  // useFilters' own reset restores the initial (URL) filters, which may come
+  // pre-applied from a landing link; "Limpiar" must go back to the plain list.
+  const resetFilters = useCallback(() => {
+    CONTRACT_FILTER_KEYS.forEach((key) => updateFilter(key, key === 'status' ? 'vigente' : null));
+  }, [updateFilter]);
 
   usePageMeta({
     title: 'Contratos de jugadores de Independiente | Números Rojos',
@@ -50,7 +56,7 @@ export default function ContractsPage() {
       if (val !== null && val !== undefined && val !== '') params[key] = val;
     });
     setSearchParams(params, { replace: true });
-  }, [filters.sort_by, filters.sort_dir, filters.search, filters.status, filters.validity, filters.loan, filters.date_from, filters.date_to, filters.expire_from, filters.expire_to, filters.is_academy, filters.representative]);
+  }, [filters.sort_by, filters.sort_dir, filters.search, filters.status, filters.validity, filters.loan, filters.loan_return, filters.date_from, filters.date_to, filters.expire_from, filters.expire_to, filters.is_academy, filters.representative]);
 
   const handleSort = useCallback((field) => {
     if (filters.sort_by === field) {
@@ -103,7 +109,7 @@ export default function ContractsPage() {
 
       <ContractFilters filters={filters} onFilter={updateFilter} onReset={resetFilters} />
 
-      <ContractTotalsCard totals={totals} />
+      <ContractWidgets stats={totals} />
 
       {loading ? (
         <Loader />

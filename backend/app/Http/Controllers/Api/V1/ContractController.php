@@ -51,6 +51,7 @@ class ContractController extends Controller
             ->validity($request->input('validity'))
             ->status($request->input('status'))
             ->loan($request->input('loan'))
+            ->loanReturn($request->input('loan_return'))
             ->currency($request->input('currency'))
             ->academy($isAcademy)
             ->representative($request->input('representative'));
@@ -85,6 +86,7 @@ class ContractController extends Controller
             ->validity($request->input('validity'))
             ->status($request->input('status'))
             ->loan($request->input('loan'))
+            ->loanReturn($request->input('loan_return'))
             ->currency($request->input('currency'))
             ->academy($isAcademy)
             ->representative($request->input('representative'));
