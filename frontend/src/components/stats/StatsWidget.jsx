@@ -4,36 +4,42 @@ import { getTeam } from '../../api/endpoints';
 import FormBadges from './FormBadges';
 import PlayerCard from './PlayerCard';
 import PlayerMatchesModal from './PlayerMatchesModal';
+import Loader from '../common/Loader';
 
 const ROLE_LABELS = { '1': 'Arqueros', '2': 'Defensores', '3': 'Mediocampistas', '4': 'Delanteros' };
 const ROLE_ORDER = ['1', '2', '3', '4'];
 
 export default function StatsWidget() {
-  const [team, setTeam] = useState(null);
+  // undefined = cargando, null = sin datos
+  const [team, setTeam] = useState(undefined);
   const [activeRole, setActiveRole] = useState('1');
   const [selectedPlayer, setSelectedPlayer] = useState(null);
 
   useEffect(() => {
     getTeam()
       .then((res) => {
-        const data = res.data?.data?.team;
-        if (data?.tables) setTeam(data);
+        setTeam(res.data?.data?.team || null);
       })
-      .catch(() => {});
+      .catch(() => setTeam(null));
   }, []);
 
-  if (!team) return null;
+  if (team === undefined) {
+    return <div className="py-8"><Loader /></div>;
+  }
 
-  const competition = team.category;
-  const myRow = team.tables?.find((t) => t.teamId === team.id);
-
-  if (!myRow || !competition) return null;
+  // BeSoccer puede no traer la tabla (por ejemplo, entre fases del torneo): el plantel se muestra igual.
+  const competition = team?.category;
+  const myRow = team?.tables?.find((t) => t.teamId === team.id);
 
   const squadByRole = ROLE_ORDER.reduce((acc, role) => {
     acc[role] = (team.squad || []).filter((p) => p.role === role);
     return acc;
   }, {});
   const rolesWithPlayers = ROLE_ORDER.filter((r) => squadByRole[r]?.length > 0);
+
+  if (!myRow && rolesWithPlayers.length === 0) {
+    return <p className="text-sm text-gray-500 py-6 text-center">No hay estadísticas disponibles por ahora.</p>;
+  }
 
   // Set initial active role to first role that has players
   const effectiveRole = squadByRole[activeRole]?.length > 0 ? activeRole : rolesWithPlayers[0];
@@ -42,6 +48,7 @@ export default function StatsWidget() {
     <>
       <div className="card">
         {/* Header: competition + link */}
+        {competition && (
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             {competition.league_logo && (
@@ -51,8 +58,10 @@ export default function StatsWidget() {
             <span className="text-xs text-gray-400 hidden sm:inline">· Fecha {competition.current_round}</span>
           </div>
         </div>
+        )}
 
-        {/* Stats row */}
+        {/* Stats row: solo si la tabla trae al club */}
+        {myRow && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <div className="text-center p-3 bg-gray-50 rounded-xl">
             <p className="text-3xl font-extrabold text-rojo leading-none">{myRow.position}°</p>
@@ -75,10 +84,12 @@ export default function StatsWidget() {
             <p className="text-xs text-gray-500">Últimos 5</p>
           </div>
         </div>
+        )}
 
         {/* Squad */}
-        <div className="border-t pt-5">
-          <h4 className="font-bold text-sm mb-3">Plantel {competition.year}</h4>
+        {rolesWithPlayers.length > 0 && (
+        <div className={myRow ? 'border-t pt-5' : ''}>
+          <h4 className="font-bold text-sm mb-3">Plantel {competition?.year ?? ''}</h4>
 
           {/* Role tabs */}
           <div className="flex gap-2 mb-4 overflow-x-auto pb-1 scrollbar-hide">
@@ -110,6 +121,7 @@ export default function StatsWidget() {
             ))}
           </div>
         </div>
+        )}
       </div>
 
       <PlayerMatchesModal player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />

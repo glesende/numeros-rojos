@@ -42,7 +42,9 @@
         "sort-packages": true,
         "audit": {
             "ignore": {
-                "PKSA-rsrk-k4fb-2km5": "Solo afecta transacciones en Redis Cluster; usamos un Redis único (config/database.php). Sin versión corregida al 2026-12-10."
+                "PKSA-rsrk-k4fb-2km5": "Solo afecta transacciones en Redis Cluster; usamos un Redis único (config/database.php). Sin versión corregida al 2026-12-10.",
+                "PKSA-4hy6-m98j-dz9f": "Rango mal cargado en Packagist (abarca todo 13.x). GHSA-5wcm-3v2w-8362: corregido en 13.27.0.",
+                "PKSA-8qx3-n5y5-vvnd": "Rango mal cargado en Packagist (abarca todo 13.x). GHSA-78fx-h6xr-vch4: corregido en 12.1.1."
             }
         }
     },
