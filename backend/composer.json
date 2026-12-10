@@ -8,7 +8,7 @@
         "laravel/framework": "^13.0",
         "league/csv": "^9.0",
         "league/flysystem-local": "^3.0",
-        "predis/predis": "^2.0",
+        "predis/predis": "^3.8",
         "tymon/jwt-auth": "^2.3"
     },
     "require-dev": {
@@ -39,7 +39,12 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-rsrk-k4fb-2km5": "Solo afecta transacciones en Redis Cluster; usamos un Redis único (config/database.php). Sin versión corregida al 2026-12-10."
+            }
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true
