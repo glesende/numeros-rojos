@@ -6,7 +6,7 @@ import PlayerMatchesModal from '../components/stats/PlayerMatchesModal';
 import ElectionListModal from '../components/ElectionListModal';
 import ElectionMethodologyModal from '../components/ElectionMethodologyModal';
 import Loader from '../components/common/Loader';
-import MonthlyBarChart from '../components/economy/MonthlyBarChart';
+import EconomySummary from '../components/economy/EconomySummary';
 import BankDebtsChart from '../components/bcra/BankDebtsChart';
 import BalanceLineChart from '../components/balances/BalanceLineChart';
 import StatsWidget from '../components/stats/StatsWidget';
@@ -674,7 +674,7 @@ export default function HomePage() {
       {/* Monthly income/expense chart */}
       {sections.section_economia_enabled !== false && (
         <section id="compromisos-economicos" className="max-w-6xl mx-auto px-4 py-4">
-          <MonthlyBarChart />
+          <EconomySummary />
         </section>
       )}
 
@@ -760,7 +760,7 @@ export default function HomePage() {
           ) : (
             <div className="grid md:grid-cols-2 gap-6 md:gap-8">
               <ContractList
-                title="Terminan en los próximos 6 meses"
+                title="Terminan su contrato"
                 items={expiringContracts}
                 emptyText="Ningún contrato termina en los próximos 6 meses."
                 linkTo="/contratos?validity=6m"
@@ -775,7 +775,7 @@ export default function HomePage() {
                 )}
               />
               <ContractList
-                title="Vuelven de préstamo en los próximos 6 meses"
+                title="Vuelven de préstamos"
                 items={returningFromLoan}
                 emptyText="Ningún jugador vuelve de préstamo en los próximos 6 meses."
                 linkTo="/contratos?loan_return=6m"

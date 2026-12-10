@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getEconomyRecords } from '../api/endpoints';
 import { useFilters } from '../hooks/useFilters';
@@ -7,6 +7,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import EconomyFilters from '../components/economy/EconomyFilters';
 import EconomyTable from '../components/economy/EconomyTable';
 import EconomyTotalsCard from '../components/economy/EconomyTotalsCard';
+import MonthlyBarChart, { OverdueEvolutionChart, OverdueTotalsSummary } from '../components/economy/MonthlyBarChart';
 import Loader from '../components/common/Loader';
 import ErrorMessage from '../components/common/ErrorMessage';
 
@@ -28,11 +29,28 @@ export default function EconomyPage() {
     : 'record_date';
   const initialSortDir = searchParams.get('sort_dir') === 'asc' ? 'asc' : 'desc';
 
-  const { filters, updateFilter, resetFilters, cleanParams } = useFilters({
+  const { filters, updateFilter, cleanParams } = useFilters({
     ...initialFilters,
     sort_by: initialSortBy,
     sort_dir: initialSortDir,
   });
+
+  // useFilters' own reset restores the initial (URL) filters, which may come
+  // pre-applied from a landing link; "Limpiar" must go back to the plain list.
+  const resetFilters = useCallback(() => {
+    ECONOMY_FILTER_KEYS.forEach((key) => updateFilter(key, null));
+  }, [updateFilter]);
+
+  // Si se llega con filtros (p. ej. desde la landing), lo buscado es la tabla:
+  // el resumen y los gráficos arrancan plegados para no taparla.
+  const [showOverview, setShowOverview] = useState(Object.keys(initialFilters).length === 0);
+
+  const listRef = useRef(null);
+  const showOverdueInList = useCallback(() => {
+    updateFilter('overdue', '1');
+    updateFilter('carried_out', '0');
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [updateFilter]);
 
   usePageMeta({
     title: 'Compromisos económicos de Independiente | Números Rojos',
@@ -101,6 +119,23 @@ export default function EconomyPage() {
         </a>
       </div>
 
+      {showOverview ? (
+        <div className="space-y-6 mb-8">
+          <OverdueTotalsSummary onShow={showOverdueInList} />
+          <MonthlyBarChart />
+          <OverdueEvolutionChart />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowOverview(true)}
+          className="mb-6 text-sm text-rojo hover:underline font-medium"
+        >
+          Mostrar resumen y gráficos ▾
+        </button>
+      )}
+
+      <h2 ref={listRef} className="text-xl font-bold mb-3 scroll-mt-20">Todos los compromisos</h2>
       <EconomyFilters filters={filters} onFilter={updateFilter} onReset={resetFilters} />
 
       <EconomyTotalsCard totals={totals} />
