@@ -6,6 +6,7 @@ import { useInfiniteList } from '../hooks/useInfiniteList';
 import { usePageMeta } from '../hooks/usePageMeta';
 import BcraDebtsFilters from '../components/bcra/BcraDebtsFilters';
 import BcraDebtsTable from '../components/bcra/BcraDebtsTable';
+import BankDebtsChart from '../components/bcra/BankDebtsChart';
 import Loader from '../components/common/Loader';
 import ErrorMessage from '../components/common/ErrorMessage';
 
@@ -16,6 +17,10 @@ export default function BcraDebtsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [periods, setPeriods] = useState([]);
   const [entities, setEntities] = useState([]);
+  // Si se llega con filtros (por ejemplo desde la landing), la tabla va primero y el resumen queda plegado.
+  const [showOverview, setShowOverview] = useState(
+    () => !FILTER_KEYS.some((key) => searchParams.get(key))
+  );
 
   const initialFilters = {};
   FILTER_KEYS.forEach((key) => {
@@ -81,6 +86,22 @@ export default function BcraDebtsPage() {
       <p className="text-xs text-gray-400 mb-4">
         Fuente: Central de Deudores del BCRA · Montos dolarizados con la cotización de cada período
       </p>
+
+      {showOverview ? (
+        <div className="mb-8">
+          <BankDebtsChart />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowOverview(true)}
+          className="mb-6 text-sm font-medium text-rojo hover:underline"
+        >
+          Mostrar evolución y cheques rechazados ▾
+        </button>
+      )}
+
+      <h2 className="text-lg font-bold text-gray-900 mb-3">Todos los registros</h2>
 
       <BcraDebtsFilters
         filters={filters}

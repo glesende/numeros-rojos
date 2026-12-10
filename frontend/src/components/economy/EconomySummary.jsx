@@ -14,6 +14,8 @@ import { getEconomyRecords, getEconomyMonthlySummary } from '../../api/endpoints
 import Loader from '../common/Loader';
 import { CHART_THEME } from '../../constants/chartColors';
 import { financialColors } from '../../../tailwind.config.js';
+import StatTile from '../common/StatTile';
+import { compact, money } from '../../utils/compactMoney';
 
 const CURRENCIES = ['USD', 'EUR', 'ARS'];
 const UPCOMING_LIMIT = 5;
@@ -22,27 +24,6 @@ const COUNT_MONTHS = 6;
 
 function isoDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-const oneDecimal = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
-const noDecimals = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
-
-/** 4843718 → "4,8 M", 4374000000 → "4.374 M", 917000 → "917 mil". */
-const compact = {
-  format(n) {
-    const abs = Math.abs(n);
-    if (abs >= 100_000_000) return `${noDecimals.format(n / 1_000_000)} M`;
-    if (abs >= 1_000_000) return `${oneDecimal.format(n / 1_000_000)} M`;
-    if (abs >= 1_000) return `${noDecimals.format(n / 1_000)} mil`;
-    return noDecimals.format(n);
-  },
-};
-
-/** "−USD 4,8 M", "$ 782 M", "EUR 917 mil". */
-function money(value, currency, { signed = false } = {}) {
-  const sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
-  const prefix = currency === 'ARS' ? '$' : currency;
-  return `${sign}${prefix} ${compact.format(Math.abs(value))}`;
 }
 
 function formatDate(dateStr) {
@@ -56,30 +37,6 @@ function daysUntil(dateStr) {
   today.setHours(0, 0, 0, 0);
   const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
   return Math.round((new Date(y, m - 1, d) - today) / 86_400_000);
-}
-
-function StatTile({ label, value, tag, sub, to, alert = false }) {
-  return (
-    <Link
-      to={to}
-      className={`group flex flex-col justify-between rounded-xl border bg-white p-4 md:p-5 transition-all hover:shadow-md ${
-        alert ? 'border-rojo/30 hover:border-rojo' : 'border-gray-200 hover:border-gray-300'
-      }`}
-    >
-      <p className="text-xs md:text-sm font-medium text-gray-500 leading-tight">
-        {alert && <span className="inline-block w-2 h-2 rounded-full bg-rojo mr-1.5 align-middle" aria-hidden="true" />}
-        {label}
-      </p>
-      <p className="mt-2 text-3xl md:text-4xl font-extrabold text-gray-900 leading-none tracking-tight">{value}</p>
-      {tag && (
-        <p className={`mt-1.5 text-xs font-semibold ${tag.good ? 'text-ingreso-dark' : 'text-egreso-dark'}`}>
-          {tag.good ? '▲' : '▼'} {tag.text}
-        </p>
-      )}
-      {sub && <p className="mt-2 text-xs text-gray-500 leading-snug">{sub}</p>}
-      <span className="mt-3 text-xs font-medium text-rojo opacity-80 group-hover:opacity-100">Ver detalle →</span>
-    </Link>
-  );
 }
 
 function FlowTooltip({ active, payload, currency }) {

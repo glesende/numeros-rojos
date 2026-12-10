@@ -7,7 +7,7 @@ import ElectionListModal from '../components/ElectionListModal';
 import ElectionMethodologyModal from '../components/ElectionMethodologyModal';
 import Loader from '../components/common/Loader';
 import EconomySummary from '../components/economy/EconomySummary';
-import BankDebtsChart from '../components/bcra/BankDebtsChart';
+import BcraSummary from '../components/bcra/BcraSummary';
 import BalanceLineChart from '../components/balances/BalanceLineChart';
 import StatsWidget from '../components/stats/StatsWidget';
 import useSectionSettings from '../hooks/useSectionSettings';
@@ -678,10 +678,10 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Bank debts (BCRA) chart */}
+      {/* Bank debts (BCRA) summary */}
       {sections.section_bcra_enabled === true && (
         <section id="deudas-bancarias" className="max-w-6xl mx-auto px-4 py-4">
-          <BankDebtsChart />
+          <BcraSummary />
         </section>
       )}
 

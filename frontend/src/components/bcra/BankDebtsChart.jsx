@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   BarChart,
   Bar,
@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { getBcraDebts, getBcraRejectedChecks } from '../../api/endpoints';
 import Loader from '../common/Loader';
+import { compact } from '../../utils/compactMoney';
 import { CHART_THEME, LINE_COLORS } from '../../constants/chartColors';
 import {
   formatArs,
@@ -42,7 +43,11 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
+/** Evolución completa de la deuda bancaria, detalle del último período y cheques rechazados (página /deudas-bancarias). */
 export default function BankDebtsChart() {
+  const location = useLocation();
+  // Se lee al montar: la página reescribe la URL con los filtros y el hash se pierde.
+  const pendingScroll = useRef(location.hash === '#cheques');
   const [data, setData] = useState([]);
   const [entities, setEntities] = useState([]);
   const [entity, setEntity] = useState('');
@@ -70,22 +75,20 @@ export default function BankDebtsChart() {
       .catch(() => setChecks(null));
   }, []);
 
+  // Al llegar desde la landing con #cheques, bajar hasta la sección cuando ya está cargada.
+  useEffect(() => {
+    if (checks && !loading && pendingScroll.current) {
+      pendingScroll.current = false;
+      document.getElementById('cheques')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [checks, loading]);
+
   const chartData = data.map((d) => ({ ...d, period_label: formatPeriodLabel(d.period) }));
   const hasData = chartData.length > 0;
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">Deudas bancarias</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Evolución de deuda con entidades financieras, en dólares - Fuente: BCRA
-          </p>
-        </div>
-        <Link to="/deudas-bancarias" className="text-sm text-rojo hover:underline font-medium whitespace-nowrap">
-          Ver todos →
-        </Link>
-      </div>
+      <h2 className="text-lg font-bold text-gray-900 mb-3">Evolución de la deuda, en dólares</h2>
 
       {entities.length > 0 && (
         <div className="mb-4">
@@ -133,7 +136,7 @@ export default function BankDebtsChart() {
                   padding={{ left: 8, right: 8 }}
                 />
                 <YAxis
-                  tickFormatter={formatUsdCompact}
+                  tickFormatter={(v) => compact.format(v)}
                   tick={{ fontSize: 10, fill: CHART_THEME.axisText }}
                   tickLine={false}
                   axisLine={false}
@@ -201,9 +204,9 @@ export default function BankDebtsChart() {
       )}
 
       {checks && checks.count > 0 && (
-        <div className="mt-6 border-t border-gray-100 pt-5">
+        <div id="cheques" className="mt-6 border-t border-gray-100 pt-5 scroll-mt-20">
           <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-3">
-            Cheques sin fondo
+            Cheques rechazados
           </h3>
 
           <div className="block md:hidden space-y-3">
@@ -262,8 +265,13 @@ export default function BankDebtsChart() {
           </div>
 
           <p className="text-sm font-bold text-gray-800 mt-4">
-            {checks.count} {checks.count === 1 ? 'cheque rechazado' : 'cheques rechazados'} · Total{' '}
-            {formatArs(checks.total_ars)}
+            {checks.count} {checks.count === 1 ? 'cheque rechazado' : 'cheques rechazados'}
+            {(() => {
+              const pending = checks.rows.filter((r) => r.pending).length;
+              return pending > 0
+                ? ` · ${pending} sin cubrir por ${formatArs(checks.total_ars)}`
+                : ' · todos regularizados';
+            })()}
           </p>
         </div>
       )}
