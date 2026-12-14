@@ -25,9 +25,25 @@ class BcraSyncChecksCommand extends BcraSyncCommand
         $this->info("Causales recibidas: {$report['causes']}");
         $this->info("Cheques recibidos: {$report['rows_seen']}");
         $this->info("Cheques nuevos: {$report['rows_inserted']}");
+        $this->info('Cheques con cambios: ' . count($report['changes']));
+        $this->info('Cheques que el BCRA dejó de informar: ' . count($report['missing']));
 
+        $lines = [];
         if ($report['rows_inserted'] > 0) {
-            $this->notifyNews('Números Rojos – BCRA: nuevos cheques rechazados registrados', implode("\n", [
+            $lines[] = 'Se registraron cheques rechazados nuevos.';
+        }
+        if ($report['changes'] !== []) {
+            array_push($lines, 'Cambios informados por el BCRA en cheques ya registrados:', ...$this->describeChanges($report['changes']));
+        }
+        foreach ($report['missing'] as $m) {
+            $lines[] = "  - cheque {$m['check_number']} (entidad {$m['entity']}, {$m['amount']}): el BCRA ya no lo informa; se deja de publicar";
+        }
+        foreach ($report['reappeared'] as $m) {
+            $lines[] = "  - cheque {$m['check_number']} (entidad {$m['entity']}): el BCRA volvió a informarlo; se publica de nuevo";
+        }
+
+        if ($lines !== []) {
+            $this->notifyNews('Números Rojos – BCRA: novedades en cheques rechazados', implode("\n", [
                 'SINCRONIZACIÓN DE CHEQUES RECHAZADOS (BCRA)',
                 str_repeat('─', 60),
                 '',
@@ -36,8 +52,8 @@ class BcraSyncChecksCommand extends BcraSyncCommand
                 "Cheques recibidos   : {$report['rows_seen']}",
                 "Cheques nuevos      : {$report['rows_inserted']}",
                 '',
-                'Se registraron cheques rechazados nuevos.',
-            ]), $report['new_rows']);
+                ...$lines,
+            ]), $report['new_rows'], array_merge($report['changes'], $report['missing'], $report['reappeared']));
         } else {
             $this->logMail(false, 'sin novedades');
         }

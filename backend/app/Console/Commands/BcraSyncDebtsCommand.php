@@ -26,8 +26,18 @@ class BcraSyncDebtsCommand extends BcraSyncCommand
         $this->info("Filas recibidas: {$report['rows_seen']}");
         $this->info("Filas nuevas: {$report['rows_inserted']}");
 
-        if ($report['rows_inserted'] > 0) {
-            $this->notifyNews('Números Rojos – BCRA: nuevas deudas registradas', implode("\n", [
+        $this->info('Filas con cambios: ' . count($report['changes']));
+
+        if ($report['rows_inserted'] > 0 || $report['changes'] !== []) {
+            $lines = [];
+            if ($report['rows_inserted'] > 0) {
+                $lines[] = 'Se insertaron registros nuevos de deuda bancaria.';
+            }
+            if ($report['changes'] !== []) {
+                array_push($lines, 'Rectificaciones del BCRA en deudas ya registradas:', ...$this->describeChanges($report['changes']));
+            }
+
+            $this->notifyNews('Números Rojos – BCRA: novedades en deudas bancarias', implode("\n", [
                 'SINCRONIZACIÓN DE DEUDAS BANCARIAS (BCRA)',
                 str_repeat('─', 60),
                 '',
@@ -36,8 +46,8 @@ class BcraSyncDebtsCommand extends BcraSyncCommand
                 "Filas recibidas     : {$report['rows_seen']}",
                 "Filas nuevas        : {$report['rows_inserted']}",
                 '',
-                'Se insertaron registros nuevos de deuda bancaria.',
-            ]), $report['new_rows']);
+                ...$lines,
+            ]), $report['new_rows'], $report['changes']);
         } else {
             $this->logMail(false, 'sin novedades');
         }

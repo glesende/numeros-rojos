@@ -43,9 +43,12 @@ abstract class BcraSyncCommand extends Command
      * Manda el mail de novedades. Si no sale, las filas ya quedaron guardadas y la próxima corrida
      * no las verá como nuevas: se registran en el log y la corrida falla.
      */
-    protected function notifyNews(string $subject, string $body, array $newRows): void
+    protected function notifyNews(string $subject, string $body, array $newRows, array $changes = []): void
     {
         $context = ['command' => $this->getName(), 'count' => count($newRows), 'rows' => $newRows];
+        if ($changes !== []) {
+            $context['changes'] = $changes;
+        }
         Log::info('bcra.sync.new_rows', $context);
 
         try {
@@ -54,7 +57,7 @@ abstract class BcraSyncCommand extends Command
             $reason = $this->notifier->summarize($e);
             Log::error('bcra.sync.news_not_sent', $context + ['reason' => $reason]);
             throw new BcraSyncException(
-                'Hay ' . count($newRows) . " filas nuevas pero falló el mail de novedades: {$reason}",
+                'Hay ' . count($newRows) . ' filas nuevas y ' . count($changes) . " cambios pero falló el mail de novedades: {$reason}",
                 0,
                 $e
             );
@@ -67,5 +70,16 @@ abstract class BcraSyncCommand extends Command
     protected function logMail(bool $sent, string $why): void
     {
         Log::info('bcra.sync.mail', ['command' => $this->getName(), 'sent' => $sent, 'why' => $why]);
+    }
+
+    /** @param list<array{field:string,old:mixed,new:mixed}> $changes cada uno con la identificación de su fila */
+    protected function describeChanges(array $changes): array
+    {
+        $fmt = fn ($v) => $v === null ? 'vacío' : (is_bool($v) ? ($v ? 'sí' : 'no') : (string) $v);
+
+        return array_map(function (array $c) use ($fmt) {
+            $key = collect($c)->except(['field', 'old', 'new'])->map(fn ($v, $k) => "$k $v")->implode(', ');
+            return "  - $key: {$c['field']} {$fmt($c['old'])} → {$fmt($c['new'])}";
+        }, $changes);
     }
 }

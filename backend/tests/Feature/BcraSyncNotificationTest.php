@@ -251,4 +251,110 @@ class BcraSyncNotificationTest extends TestCase
         }
         $this->assertSame('America/Argentina/Buenos_Aires', config('app.timezone'));
     }
+
+    private function checksBody(array $details, string $cause = 'SIN FONDOS'): Response
+    {
+        return $this->bcraJson(['results' => ['causales' => [['causal' => $cause, 'entidades' => [
+            ['entidad' => 7, 'detalle' => $details],
+        ]]]]]);
+    }
+
+    private function check(int $number, array $extra = []): array
+    {
+        return $extra + ['nroCheque' => $number, 'fechaRechazo' => '2026-09-01', 'monto' => 1000];
+    }
+
+    public function test_pago_posterior_actualiza_la_fila_sin_contarla_como_nueva_y_avisa_el_cambio(): void
+    {
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1), $this->check(2)]));
+        $this->runLikeCli('bcra:sync-checks');
+        Mail::mailer('array')->getSymfonyTransport()->flush();
+        $this->logs = [];
+
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1, ['fechaPago' => '2026-09-17']), $this->check(2)]));
+        [$code, $console] = $this->runLikeCli('bcra:sync-checks');
+
+        $this->assertSame(0, $code);
+        $this->assertSame(2, RejectedCheck::count());
+        $this->assertSame('2026-09-17', RejectedCheck::where('check_number', 1)->first()->payment_date->toDateString());
+        $this->assertStringContainsString('Cheques nuevos: 0', $console);
+
+        $change = $this->logged('bcra.sync.row_changed')[0];
+        $this->assertSame(['check', 1, 'payment_date', null], [$change['kind'], $change['check_number'], $change['field'], $change['old']]);
+        $this->assertStringContainsString('2026-09-17', (string) $change['new']);
+
+        $mails = $this->sentMails();
+        $this->assertCount(1, $mails);
+        $this->assertStringContainsString('payment_date vacío → 2026-09-17', $mails[0]['body']);
+        $this->assertStringContainsString('Cheques nuevos      : 0', $mails[0]['body']);
+
+        // Sin más cambios, la siguiente corrida no avisa.
+        Mail::mailer('array')->getSymfonyTransport()->flush();
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1, ['fechaPago' => '2026-09-17']), $this->check(2)]));
+        $this->runLikeCli('bcra:sync-checks');
+        $this->assertSame([], $this->sentMails());
+    }
+
+    public function test_cheque_que_el_bcra_deja_de_informar_se_marca_y_no_se_publica_ni_suma(): void
+    {
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1), $this->check(2, ['monto' => 500])]));
+        $this->runLikeCli('bcra:sync-checks');
+        $this->getJson('/api/v1/bcra/checks')->assertJsonPath('count', 2)->assertJsonPath('total_ars', 1500);
+        Mail::mailer('array')->getSymfonyTransport()->flush();
+
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1)]));
+        $this->assertSame(0, $this->runLikeCli('bcra:sync-checks')[0]);
+
+        $gone = RejectedCheck::where('check_number', 2)->first();
+        $this->assertNotNull($gone, 'no se borra');
+        $this->assertNotNull($gone->missing_since);
+        $this->assertNotEmpty($this->logged('bcra.sync.check_missing'));
+        $this->assertStringContainsString('ya no lo informa', $this->sentMails()[0]['body']);
+        $this->getJson('/api/v1/bcra/checks')->assertJsonPath('count', 1)->assertJsonPath('total_ars', 1000);
+
+        // Vuelve a aparecer: se publica de nuevo.
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1), $this->check(2, ['monto' => 500])]));
+        $this->runLikeCli('bcra:sync-checks');
+        $this->assertNull(RejectedCheck::where('check_number', 2)->first()->missing_since);
+        $this->getJson('/api/v1/bcra/checks')->assertJsonPath('count', 2);
+    }
+
+    public function test_respuesta_vacia_o_fallida_no_marca_nada(): void
+    {
+        $this->bcraResponds('bcra:sync-checks', $this->checksBody([$this->check(1)]));
+        $this->runLikeCli('bcra:sync-checks');
+
+        $this->bcraResponds('bcra:sync-checks', $this->bcraJson(['status' => 404, 'errorMessages' => ['No se encontró datos']], 404));
+        $this->assertSame(0, $this->runLikeCli('bcra:sync-checks')[0]);
+
+        $this->bcraResponds('bcra:sync-checks', $this->bcraJson(['results' => ['causales' => []]]));
+        $this->assertSame(0, $this->runLikeCli('bcra:sync-checks')[0]);
+
+        $this->bcraResponds('bcra:sync-checks', $this->bcraJson(['errorMessages' => ['caído']], 500));
+        $this->assertSame(1, $this->runLikeCli('bcra:sync-checks')[0]);
+
+        $this->assertNull(RejectedCheck::first()->missing_since);
+        $this->assertSame([], $this->logged('bcra.sync.check_missing'));
+    }
+
+    public function test_deuda_rectificada_por_el_bcra_se_actualiza_y_se_avisa(): void
+    {
+        $row = fn (float $monto, int $situacion) => $this->bcraJson(['results' => ['periodos' => [['periodo' => '202610', 'entidades' => [
+            ['entidad' => 'BANCO DE PRUEBA', 'monto' => $monto, 'situacion' => $situacion],
+        ]]]]]);
+        $this->bcraResponds('bcra:sync-debts', $row(10.5, 1));
+        $this->runLikeCli('bcra:sync-debts');
+        Mail::mailer('array')->getSymfonyTransport()->flush();
+        $this->logs = [];
+
+        $this->bcraResponds('bcra:sync-debts', $row(12, 2));
+        $this->assertSame(0, $this->runLikeCli('bcra:sync-debts')[0]);
+
+        $debt = BankDebt::first();
+        $this->assertSame(1, BankDebt::count());
+        $this->assertEquals(12, $debt->amount);
+        $this->assertSame(2, $debt->situation);
+        $this->assertCount(2, $this->logged('bcra.sync.row_changed'));
+        $this->assertStringContainsString('situation 1 → 2', $this->sentMails()[0]['body']);
+    }
 }

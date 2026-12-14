@@ -127,6 +127,8 @@ class BcraController extends Controller
     {
         $checks = RejectedCheck::query()
             ->where('cause', self::REJECTED_CHECK_CAUSE)
+            // Cheques que el BCRA dejó de informar: se conservan en la base pero no se publican.
+            ->whereNull('missing_since')
             ->orderByDesc('rejection_date')
             ->get();
 

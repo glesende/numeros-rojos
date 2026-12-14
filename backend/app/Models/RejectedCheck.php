@@ -20,6 +20,7 @@ class RejectedCheck extends Model
         'legal_entity_name',
         'under_review',
         'legal_proceeding',
+        'missing_since',
     ];
 
     protected $casts = [
@@ -30,5 +31,6 @@ class RejectedCheck extends Model
         'personal_account'  => 'boolean',
         'under_review'      => 'boolean',
         'legal_proceeding'  => 'boolean',
+        'missing_since'     => 'datetime',
     ];
 }
