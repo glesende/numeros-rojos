@@ -75,6 +75,9 @@ Sin novedades no llega nada: que el proceso sigue vivo se ve en `scheduled_job_r
 
 La alerta `bcra_sync_fallidas` mira la última corrida de cada comando: un fallo puntual se apaga solo con el éxito del día siguiente.
 
+### Correo desde entornos locales (tarea #666)
+Un entorno local nunca envía correo real por defecto: `backend/.env.example` trae `MAIL_MAILER=log` (el correo queda en el log) y `make setup` lo copia a `.env`. Producción define `MAIL_MAILER=smtp` en su `.env.prod` (verificar sin exponer valores: `grep -c '^MAIL_MAILER=smtp$' .env.prod` debe dar 1). Para probar SMTP a propósito, cambiá `MAIL_MAILER=smtp` en tu `.env` local, completá las credenciales y poné `ADMIN_EMAIL` a tu correo; volvé a `log` al terminar. Un test (`EnvExampleMailTest`) falla si el ejemplo vuelve a un mailer real, y corre en el gate de `make deploy`. Un `.env` local ya existente no se actualiza solo: revisá que tenga `MAIL_MAILER=log`.
+
 ### Datos desactualizados por sección (tarea #90)
 `php artisan data:freshness <sección>` imprime los **días desde el último dato cargado o editado** (`max(updated_at)` de la tabla principal; tabla vacía = 0). Las métricas están en la config de la oficina (`config/proyectos/numeros-rojos.toml`, una por sección, cada 6 h) y alertan por umbral:
 
