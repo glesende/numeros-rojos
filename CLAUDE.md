@@ -4,7 +4,7 @@ Punto de entrada. Detalle de operación en `docs/operacion.md`; backlog de la ad
 Última verificación: 2026-10-29 (Admisión). Lo que no se pudo verificar está marcado **[sin verificar]**.
 
 ## Producto
-Portal de transparencia del Club Atlético Independiente (Argentina): economía (cobros/pagos, deudas bancarias, cheques rechazados, balances), contratos de jugadores, derechos, rumores/mercado, elecciones y compromisos de candidatos, cotizaciones USD. Público: socios e hinchas (lectura abierta); un admin carga y edita datos. Está **en producción y activo** en https://numerosrojos.net (tag `1.38.0`, 2026-10-22). Open source (MIT), pensado para replicarse en otros clubes.
+Portal de transparencia del Club Atlético Independiente (Argentina): economía (cobros/pagos, deudas bancarias, cheques rechazados, balances), contratos de jugadores, derechos, rumores/mercado, gobierno (promesas de campaña de la gestión y su cumplimiento, `/gobierno`; reemplazó a "Elecciones", cuyas tablas y API quedan hasta un release posterior), cotizaciones USD. Público: socios e hinchas (lectura abierta); un admin carga y edita datos. Está **en producción y activo** en https://numerosrojos.net (tag `1.38.0`, 2026-10-22). Open source (MIT), pensado para replicarse en otros clubes.
 
 ## Arquitectura
 - **Backend** `backend/`: Laravel 13.45 / PHP 8.4 (migrado desde Lumen en 1.38.0; la estructura de `routes/api.php` y `bootstrap/app.php` aún es estilo Lumen). Auth admin con JWT (`tymon/jwt-auth`). MySQL 8, Redis 7. API pública bajo `/api/v1` (rutas en `backend/routes/api.php`).

@@ -54,10 +54,10 @@ const routes = [
       'Derechos económicos del Club Atlético Independiente sobre sus jugadores: porcentajes del pase, cláusulas y fuentes. No incluye derechos de formación.',
   },
   {
-    path: 'elecciones',
-    title: 'Elecciones de Independiente | Números Rojos',
+    path: 'gobierno',
+    title: 'Gobierno de Independiente: las promesas y su cumplimiento | Números Rojos',
     description:
-      'Las listas que se postulan en las elecciones de Independiente: candidatos, propuestas, compromisos y metas verificables, analizados con el mismo criterio para todas.',
+      'Las promesas de campaña de Luciano Nakis y Lista Roja, clasificadas en compromisos, objetivos y promesas no verificables, con sus fuentes y el seguimiento de su cumplimiento.',
   },
 ];
 
@@ -123,31 +123,6 @@ for (const route of routes) {
 }
 
 console.log(`\nMeta tags SEO generados para ${routes.length} rutas.`);
-
-// Páginas de detalle por lista de elecciones (dinámico, requiere la API disponible en build time).
-const apiUrl = process.env.VITE_API_URL;
-
-if (apiUrl) {
-  try {
-    const res = await fetch(`${apiUrl}/elections`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { data: lists = [] } = await res.json();
-
-    let count = 0;
-    for (const list of lists) {
-      if (!list.slug) continue;
-      const title = `${list.name} | Elecciones | Números Rojos`;
-      const description = `Candidatos, propuestas, compromisos y metas de ${list.name} para las elecciones de Independiente.`;
-      writeRoute(`elecciones/${list.slug}`, title, description);
-      count++;
-    }
-    console.log(`Meta tags SEO generados para ${count} lista(s) de elecciones.`);
-  } catch (err) {
-    console.warn(`⚠ No se pudieron generar las páginas de detalle de elecciones (${err.message}). Se omite, no corta el build.`);
-  }
-} else {
-  console.warn('⚠ VITE_API_URL no está definida — se omiten las páginas de detalle de elecciones.');
-}
 
 // Página oculta de accesos (#372): HTML estático con noindex (no está en `routes`, ni en el sitemap, ni enlazada).
 {

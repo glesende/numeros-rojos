@@ -27,6 +27,8 @@ Route::group(['prefix' => 'api/v1', 'namespace' => 'Api\V1'], function () {
     Route::get('rumors', 'RumorController@index');
     Route::get('rumors/{id}', 'RumorController@show');
     Route::get('markets', 'MarketController@index');
+    Route::get('government', 'GovernmentController@index');
+
     Route::get('elections', 'ElectionController@index');
     Route::get('elections/token/{token}', 'ElectionController@showByToken');
     Route::get('elections/slug/{slug}', 'ElectionController@showBySlug');
@@ -131,6 +133,10 @@ Route::group(['prefix' => 'api/v1', 'namespace' => 'Api\V1'], function () {
         Route::post('stadium/sectors', 'StadiumController@storeSector');
         Route::put('stadium/sectors/{id}', 'StadiumController@updateSector');
         Route::delete('stadium/sectors/{id}', 'StadiumController@destroySector');
+
+        // Government (seguimiento de promesas)
+        Route::get('government', 'GovernmentController@adminIndex');
+        Route::put('government/commitments/{id}', 'GovernmentController@updateCommitment');
 
         // Elections CRUD
         Route::get('elections', 'ElectionController@adminIndex');

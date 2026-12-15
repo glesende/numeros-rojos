@@ -1,0 +1,134 @@
+[
+ {
+  "order": "1",
+  "quote_author": "Luciano Nakis.",
+  "description": "Desde Lista Roja proponemos la implementación de una Auditoría General Integral al inicio de la gestión, con el objetivo de establecer con claridad y precisión el verdadero estado de situación financiera, patrimonial y administrativa del Club Atlético Independiente. Este proceso permitirá ordenar la información institucional, identificar el origen de las obligaciones asumidas y analizar aquellas decisiones que, por su naturaleza o consecuencias, hayan podido perjudicar sistemáticamente al club.",
+  "title": "Propuesta Nro 1: Auditoría General.",
+  "created_at": "2026-03-19T15:53:28.871Z",
+  "category": "Propuestas",
+  "quote": "Honraremos las deudas, nos haremos cargo de la herencia, comunicaremos la situación real del club y la justicia se encargará de cualquier irregularidad.",
+  "_id": "2",
+  "_upd": "2026-04-30T21:44:28.046646Z"
+ },
+ {
+  "quote_author": "Luciano Nakis",
+  "order": "2",
+  "title": "Propuesta Nro 2: Nuevo Modelo de Gestión.",
+  "category": "Propuestas",
+  "description": "Desde Lista Roja proponemos la implementación de un Nuevo Modelo de Gestión Institucional orientado a recuperar el orden, la previsibilidad y la jerarquía deportiva del Club Atlético Independiente. La conducción del club debe volver a basarse en criterios profesionales, planificación estratégica y una defensa permanente del interés institucional por encima de cualquier interés individual o sectorial.",
+  "quote": "Independiente tiene una gran capacidad de generar recursos genuinos y un potencial aún mayor. Con Lista Roja ningún dirigente va a poner dinero para luego llevarselo.",
+  "created_at": "2026-03-19T15:57:38.702Z",
+  "_id": "3",
+  "_upd": "2026-04-30T21:44:28.160600Z"
+ },
+ {
+  "order": "3",
+  "created_at": "2026-03-19T16:10:47.516Z",
+  "quote_author": "Luciano Nakis",
+  "title": "Propuesta Nro 3: Estructura del Fútbol Profesional",
+  "category": "Propuestas",
+  "description": "Desde Lista Roja sostenemos que el camino para recuperar la competitividad del Club Atlético Independiente es la profesionalización, la responsabilidad institucional y la capacidad en la toma de decisiones. Para ello proyectamos una estructura de fútbol profesional moderna y jerarquizada, a la altura de los mejores clubes de América y del mundo. \nEl objetivo central de esta propuesta es ordenar la conducción deportiva del club, unificando criterios, estableciendo responsabilidades claras y construyendo una línea de trabajo sostenida en el tiempo que permita desarrollar una identidad futbolística estable desde las divisiones juveniles hasta el plantel profesional.",
+  "quote": "Hay que profesionalizar las áreas y unificar criterios para reducir el margen de error. ",
+  "_id": "4",
+  "_upd": "2026-04-30T21:44:28.365513Z"
+ },
+ {
+  "order": "4",
+  "description": "Este proyecto tiene como objetivo profesionalizar y modernizar la estructura formativa del club, mejorando sustancialmente la red de captación e incorporando herramientas metodológicas, científicas y educativas que permitan potenciar el talento de cada jugador y garantizar que todo futbolista promovido al plantel profesional cuente con la preparación técnica, táctica, física, emocional y cognitiva necesaria para el alto rendimiento.",
+  "title": "Propuesta Nro 4: Proyecto de Fútbol Infanto-Juvenil",
+  "created_at": "2026-03-19T16:31:02.270Z",
+  "quote_author": "Luciano Nakis",
+  "quote": "A los chicos hay que darles el mejor contexto, el mejor espacio y las mejores herramientas para que puedan desarrollarse como jugadores y personas.",
+  "category": "Propuestas",
+  "_id": "5",
+  "_upd": "2026-04-30T21:44:28.474759Z"
+ },
+ {
+  "created_at": "2026-03-24T19:09:16.249Z",
+  "category": "Propuestas",
+  "quote": "Gestión Transparente -> Comunicación Transparente",
+  "order": "5",
+  "description": "Sistema de comunicación transparente a través de un portal de información e informes periódicos. Acompañado de un Reglamento de Contrataciones de bienes y servicios para garantizar transparencia y eficiencia en la gestión de recursos del club y la competencia entre oferentes.\n\nGestión transparente -> Comunicación transparente.",
+  "quote_author": null,
+  "title": "Propuesta Nro 5: Programa de Transparencia. ",
+  "_id": "6",
+  "_upd": "2026-05-14T02:45:32.903813Z"
+ },
+ {
+  "created_at": "2026-03-26T14:37:58.769Z",
+  "order": "6",
+  "title": "Propuesta Nro 6: Rojo Play. ",
+  "description": "El Club necesita dar un paso hacia la modernización y acercarse más a sus socios e hinchas. Por eso proponemos crear Rojo Play, una plataforma digital integral que centralice los servicios y la información del Club en una aplicación móvil.",
+  "quote_author": null,
+  "category": "Propuestas",
+  "quote": "El club en tu mano",
+  "_id": "7",
+  "_upd": "2026-05-14T02:44:13.962006Z"
+ },
+ {
+  "category": "Propuestas",
+  "quote": "La responsabilidad del club no es solo formar jugadores. Formamos personas.",
+  "quote_author": "Luciano Nakis",
+  "title": "Propuesta Nro 9: Plan de Becas Educativas",
+  "description": " Impulsar becas educativas para jóvenes deportistas del Club, acompañando su formación académica mientras desarrollan su carrera.\nEl Club Atlético Independiente debe asumir un rol integral en la formación de sus deportistas, entendiendo que el crecimiento personal y académico es tan importante como el rendimiento dentro del campo de juego o en cada disciplina.\n\nMuchos jóvenes dedican gran parte de su tiempo al entrenamiento, la competencia y la representación institucional, lo que en numerosas ocasiones dificulta la continuidad de sus estudios. Por eso, resulta fundamental generar herramientas concretas que les permitan proyectar un futuro con mayores oportunidades.",
+  "order": "9",
+  "created_at": "2026-05-14T02:47:57.447Z",
+  "_id": "CdnM77Uix143VaRVhMC0",
+  "_upd": "2026-05-14T02:47:57.489953Z"
+ },
+ {
+  "category": "Propuestas",
+  "quote": "Ampliar y Techar el estadio es mi sueño",
+  "order": "10",
+  "description": "El Plan Integral de Infraestructura que aquí se presenta tiene como objetivo transformar la manera en que el Club Atlético Independiente planifica, ejecuta y mantiene sus instalaciones.\nNo se trata de obras aisladas: se trata de construir un club que funcione, que crezca y que esté a la altura de su historia.\n\nEl Proyecto se organiza en tres horizontes temporales: corto, mediano y largo plazo. \nEsta planificación por etapas permite priorizar lo urgente sin perder de vista la visión de largo plazo, y garantiza que cada intervención forme parte de una lógica de conjunto.\n\nEsta propuesta parte de una convicción simple: la infraestructura no es un gasto, es una inversión. Invertir en los predios es invertir en los juveniles que entrenan allí. Invertir en el estadio y sus casas linderas es invertir en la experiencia del socio. Invertir en las sedes es invertir en la comunidad que hace a Independiente.",
+  "created_at": "2026-05-14T02:56:07.341Z",
+  "title": "Propuesta 10: Ampliación del Estadio, Reformas y Masterplan Inmobiliario",
+  "quote_author": "Luciano Nakis",
+  "_id": "TT9pFB1yhKGkWCiHF0sw",
+  "_upd": "2026-05-14T03:02:22.502481Z"
+ },
+ {
+  "category": "Politica",
+  "created_at": "2026-05-14T02:58:42.455Z",
+  "quote": "El estatuto es nuestra constitución, lo que nos marca el camino, nos pone límites y nos orienta. ",
+  "order": "11",
+  "description": "Lista Roja impulsará un proceso de modificación y modernización del Estatuto, orientado a fortalecer la transparencia institucional, mejorar los mecanismos de control y ampliar las herramientas de gestión disponibles para el desarrollo del Club.\n\nEsta actualización permitirá también revisar y modernizar la estructura de secretarías y áreas institucionales, profesionalizar funciones estratégicas y habilitar nuevas unidades de desarrollo que acompañen el crecimiento deportivo y económico de Independiente.\n\nLa reforma estatutaria será concebida como un proceso institucional serio y participativo, que tenga como objetivo garantizar un marco normativo moderno, sólido y acorde a la historia y al futuro del Club Atlético Independiente.\nSe creará una Subcomisión a tal fin, y se hará parte a todas las agrupaciones del arco político del Club para llegar al Estatuto deseado.",
+  "quote_author": "Luciano Nakis",
+  "title": "Propuesta Nro 11: Modificación del Estatuto",
+  "_id": "UWbxN5pYRBaDqOXvbjvw",
+  "_upd": "2026-05-14T02:58:42.494870Z"
+ },
+ {
+  "created_at": "2026-05-14T03:16:18.467Z",
+  "description": "Desde Lista Roja proponemos trasladar las elecciones y asambleas institucionales al Estadio Libertadores de América – Ricardo Enrique Bochini, como garantía de participación plena para todos los socios, Al encontrarse dentro del mismo radio urbano e jurisdicción, no se restringe ningún derecho: se los amplía.. Esta iniciativa, articulada con la modificación estatutaria de la Propuesta N°11, busca adecuar los espacios institucionales a la dimensión real del club, asegurando procesos democráticos ordenados, transparentes y accesibles para toda la masa societaria.\n\nEl compromiso de Lista Roja con la participación societaria va más allá de los momentos electorales. Proponemos encuentros abiertos de frecuencia trimestral en el estadio, donde la conducción rendirá cuentas de los avances de gestión, informará sobre el estado económico-financiero del club y recibirá el aporte directo de los socios. Cada reunión contará con informes por área, espacio de preguntas y seguimiento de compromisos asumidos, consolidando un vínculo permanente y genuino entre la dirigencia y la comunidad de Independiente.\n",
+  "category": "Propuestas",
+  "quote": "Garantía de participación del socio",
+  "quote_author": null,
+  "order": "12",
+  "title": "Propuesta Nro 12:  Elecciones y Asambleas Abiertas en el Estadio, y Reuniones Periódicas con Socios.",
+  "_id": "mOePprzbilvnDDvq9k83",
+  "_upd": "2026-05-14T03:16:18.505963Z"
+ },
+ {
+  "order": "7",
+  "description": "Política institucional permanente, orientada a socios, socias, hinchas y peñas oficiales, abarcando partidos de local y visitante, a nivel nacional e internacional. Asimismo, incorpora convenios con el sector hotelero y el transporte aéreo, conformando un sistema integral de movilidad y servicios.\n\nEl objetivo central es consolidar un modelo organizado, federal, inclusivo y sostenible, que fortalezca el vínculo entre el club y su comunidad, facilite el acompañamiento deportivo y potencie la presencia institucional de Independiente en todo el país y en el exterior",
+  "created_at": "2026-05-14T02:40:10.772Z",
+  "title": "Propuesta Nro 7: Independiente Yo Te Sigo",
+  "category": "Propuestas",
+  "quote_author": null,
+  "quote": "Programa Integral de Traslados y Viajes Oficiales.",
+  "_id": "oaFuRnAAcmYUsG2KZmDs",
+  "_upd": "2026-05-14T02:40:10.812940Z"
+ },
+ {
+  "title": "Propuesta Nro 8: Semana y Moneda Roja",
+  "order": "8",
+  "quote_author": "Pedro Iso",
+  "category": "Propuestas",
+  "quote": "El aspecto social del club es el más importante, ¿Se da cuenta por que digo siempre que Independiente es un club con fútbol?",
+  "created_at": "2026-05-14T02:42:32.639Z",
+  "description": "Por eso la gestión de Lista Roja impulsará un Programa de Vinculación con el Socio basado en dos herramientas complementarias: Semana Roja y Moneda Roja.\n\nLa Semana Roja será un evento institucional anual que concentrará durante varios días actividades culturales, deportivas y sociales para socios, hinchas y peñas.\n\nA su vez se implementará la Moneda Roja, un sistema de reconocimiento que permitirá otorgar créditos o beneficios a los socios en función de su participación en la vida del Club.",
+  "_id": "zdKNCOqzyWO4dOsx0wuC",
+  "_upd": "2026-05-14T02:43:20.970978Z"
+ }
+]

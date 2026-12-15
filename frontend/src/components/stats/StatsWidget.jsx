@@ -32,7 +32,7 @@ export default function StatsWidget() {
   const myRow = team?.tables?.find((t) => t.teamId === team.id);
 
   const squadByRole = ROLE_ORDER.reduce((acc, role) => {
-    acc[role] = (team.squad || []).filter((p) => p.role === role);
+    acc[role] = (team?.squad || []).filter((p) => p.role === role);
     return acc;
   }, {});
   const rolesWithPlayers = ROLE_ORDER.filter((r) => squadByRole[r]?.length > 0);
