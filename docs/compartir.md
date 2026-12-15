@@ -1,6 +1,6 @@
 # Tarjetas para compartir (og:tags + imagen)
 
-Detalle de **balance** (`/balances/:id`), **contrato** (`/contratos/:id`) y **lista de elecciones** (`/elecciones/:slug`) tienen botón de compartir (`ShareButtons`: WhatsApp, X, Facebook, copiar enlace, y menú nativo en mobile) y preview propia con imagen 1200x630.
+Detalle de **balance** (`/balances/:id`), **contrato** (`/contratos/:id`) tienen botón de compartir (`ShareButtons`: WhatsApp, X, Facebook, copiar enlace, y menú nativo en mobile) y preview propia con imagen 1200x630. (La sección Elecciones salió del front en diciembre de 2026: su share card en el backend queda sin uso hasta que se borre junto con sus tablas.)
 
 ## Cómo funciona
 - La SPA no puede dar og:tags por página (los crawlers no ejecutan JS). El nginx del contenedor `frontend` (`docker/nginx/default.frontend.conf`) detecta por User-Agent a los crawlers **sociales** (WhatsApp, Facebook/Instagram, X, Telegram, LinkedIn, Slack, Discord, etc.; Googlebot/Bingbot **no**, ven la SPA) y para esas tres rutas les proxia a la API.

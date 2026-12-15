@@ -30,14 +30,11 @@ const AdminBalancesPage           = lazy(() => import('./pages/AdminBalancesPage
 const AdminBalanceFormPage        = lazy(() => import('./pages/AdminBalanceFormPage'));
 const AdminSettings               = lazy(() => import('./pages/AdminSettings'));
 const AdminStadiumPage            = lazy(() => import('./pages/AdminStadiumPage'));
-const AdminElectionsPage          = lazy(() => import('./pages/AdminElectionsPage'));
-const AdminElectionListFormPage   = lazy(() => import('./pages/AdminElectionListFormPage'));
+const AdminGovernmentPage         = lazy(() => import('./pages/AdminGovernmentPage'));
 const StadiumPage                 = lazy(() => import('./pages/StadiumPage'));
 const StatsPage                   = lazy(() => import('./pages/StatsPage'));
 const RightsPage                  = lazy(() => import('./pages/RightsPage'));
-const ElectionListPage            = lazy(() => import('./pages/ElectionListPage'));
-const ElectionsPage               = lazy(() => import('./pages/ElectionsPage'));
-const ElectionDetailPage          = lazy(() => import('./pages/ElectionDetailPage'));
+const GovernmentPage              = lazy(() => import('./pages/GovernmentPage'));
 const MyProposalsPage             = lazy(() => import('./pages/MyProposalsPage'));
 // PoC oculta (#372): sin enlaces desde ninguna parte; solo se abre por URL directa.
 const StadiumAccessPage           = lazy(() => import('./pages/StadiumAccessPage'));
@@ -81,9 +78,9 @@ export default function App() {
         <Route path="/estadisticas" element={<StatsPage />} />
         <Route path="/estadio" element={<StadiumPage />} />
         <Route path="/derechos" element={<RightsPage />} />
-        <Route path="/elecciones" element={<ElectionsPage />} />
-        <Route path="/elecciones/privado/:token" element={<ElectionListPage />} />
-        <Route path="/elecciones/:slug" element={<ElectionDetailPage />} />
+        <Route path="/gobierno" element={<GovernmentPage />} />
+        {/* La sección Elecciones se reemplazó por Gobierno tras las elecciones de diciembre de 2026. */}
+        <Route path="/elecciones/*" element={<Navigate to="/gobierno" replace />} />
         <Route path="/mis-propuestas-2026" element={<MyProposalsPage />} />
 
         {/* Auth */}
@@ -110,9 +107,7 @@ export default function App() {
         <Route path="/admin/balances/:id/editar" element={<ProtectedRoute><AdminBalanceFormPage /></ProtectedRoute>} />
         <Route path="/admin/configuracion" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
         <Route path="/admin/estadio" element={<ProtectedRoute><AdminStadiumPage /></ProtectedRoute>} />
-        <Route path="/admin/elecciones" element={<ProtectedRoute><AdminElectionsPage /></ProtectedRoute>} />
-        <Route path="/admin/elecciones/nuevo" element={<ProtectedRoute><AdminElectionListFormPage /></ProtectedRoute>} />
-        <Route path="/admin/elecciones/:id/editar" element={<ProtectedRoute><AdminElectionListFormPage /></ProtectedRoute>} />
+        <Route path="/admin/gobierno" element={<ProtectedRoute><AdminGovernmentPage /></ProtectedRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />

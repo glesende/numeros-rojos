@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getSettings, updateSettings } from '../../api/endpoints';
 
-export default function SectionEnableToggle({ settingKey }) {
+/** `defaultEnabled` debe coincidir con el default del backend para la clave (las secciones nuevas arrancan apagadas). */
+export default function SectionEnableToggle({ settingKey, defaultEnabled = true }) {
   const [enabled, setEnabled] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -10,11 +11,11 @@ export default function SectionEnableToggle({ settingKey }) {
     getSettings()
       .then((res) => {
         const value = res.data?.data?.[settingKey];
-        setEnabled(value === undefined || value === '1' || value === true);
+        setEnabled(value === undefined || value === null ? defaultEnabled : value === '1' || value === true);
       })
       .catch(() => setEnabled(true))
       .finally(() => setLoaded(true));
-  }, [settingKey]);
+  }, [settingKey, defaultEnabled]);
 
   const handleChange = async (e) => {
     const newValue = e.target.checked;

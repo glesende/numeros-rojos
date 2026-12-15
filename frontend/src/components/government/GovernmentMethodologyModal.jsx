@@ -1,22 +1,22 @@
 import { useEffect } from 'react';
-import { PROMPT_STEPS } from './electionPromptContent';
+import { PROMPT_STEPS } from './promptContent';
 
 const POINTS = [
   {
-    title: 'Orden aleatorio',
-    body: 'Las listas se muestran en un orden aleatorio que cambia en cada visita. Ninguna agrupación tiene una posición privilegiada.',
+    title: 'Qué promesas se relevan',
+    body: 'Solo las oficiales de la lista ganadora: las diapositivas del video de presentación de la plataforma, la sección Propuestas de la web de Lista Roja y lo que dijeron en entrevistas el candidato y los integrantes de su equipo, según el relevamiento de eleccionesrojo.com. Las promesas repetidas en varias fuentes se unifican en una sola, con todas sus fuentes.',
   },
   {
-    title: 'Extracción de propuestas',
-    body: 'Las propuestas se extraen textualmente de la página oficial de cada agrupación (el link "Fuente" de cada lista apunta a esa página). No se resume ni se reescribe el contenido original.',
+    title: 'Compromiso, objetivo o no verificable',
+    body: 'Un compromiso es una acción concreta que se puede verificar como cumplida o no. Un objetivo (en el instructivo, "meta") es igual, pero además fija una cifra o un plazo que define si se alcanzó. Una promesa es no verificable cuando no hay forma objetiva de decir si se cumplió: frases abstractas, valoraciones ("de primer nivel", "competitivo"), intenciones sin desarrollo o cosas a las que solo se les pone nombre. En cada una se explica por qué.',
   },
   {
-    title: 'Cómo se calculan compromisos y metas',
-    body: 'Un compromiso es una acción concreta que se puede verificar como cumplida o no, sin una cifra objetivo. Una meta es igual, pero además incluye una cifra o umbral cuantificable. Solo se cuentan las propuestas que describen una acción tangible: frases abstractas, sin desarrollo concreto o que solo le ponen nombre a una idea, se descartan.',
+    title: 'Fuentes',
+    body: 'Cada promesa muestra de dónde sale: la diapositiva del video (con su minuto y una copia de la imagen), el texto de la web de la lista o la cita textual de la entrevista, con el link al minuto exacto y una copia archivada.',
   },
   {
-    title: 'Por qué usar IA para este análisis',
-    body: 'Un modelo de lenguaje analiza las propuestas de todas las listas con el mismo criterio, evitando la fatiga cerebral y el sesgo humano — algo imposible de sostener en un análisis manual sobre decenas de propuestas por lista.',
+    title: 'Seguimiento del cumplimiento',
+    body: 'Todos los compromisos y objetivos arrancan como pendientes. Cuando hay información verificable, se marcan como cumplidos o incumplidos, con la fecha, un comentario y el link a la evidencia.',
   },
 ];
 
@@ -28,7 +28,7 @@ function renderInline(text) {
   );
 }
 
-export default function ElectionMethodologyModal({ open, onClose }) {
+export default function GovernmentMethodologyModal({ open, onClose }) {
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = 'hidden';
@@ -61,7 +61,7 @@ export default function ElectionMethodologyModal({ open, onClose }) {
 
         <div className="p-4 space-y-4">
           <p className="text-sm text-gray-500">
-            Así se arma el contenido de esta sección para cada lista que se postula.
+            Así se arma el contenido de esta sección.
           </p>
           {POINTS.map((point) => (
             <div key={point.title}>
@@ -73,7 +73,7 @@ export default function ElectionMethodologyModal({ open, onClose }) {
           <div>
             <p className="text-sm font-semibold text-gray-900">Detalle técnico</p>
             <p className="text-sm text-gray-600 mt-0.5">
-              El análisis se realiza utilizando el modelo <strong className="font-semibold text-gray-800">Claude Sonnet 5</strong>, perteneciente a Anthropic. No hay curación manual de qué cuenta como compromiso o meta: el modelo sigue siempre el mismo instructivo y una auditoría de segunda revisión sobre cada resultado antes de publicarlo. Abajo está el texto real de ese instructivo.
+              El análisis de las promesas se realizó con el modelo <strong className="font-semibold text-gray-800">Claude Opus 5.5</strong>, de Anthropic, con el mismo instructivo que se usó para las listas en las elecciones y una auditoría de segunda revisión sobre cada resultado. Abajo está el texto real de ese instructivo.
             </p>
           </div>
 
