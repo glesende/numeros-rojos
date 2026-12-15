@@ -9,3 +9,9 @@ Insumos y código del análisis que alimenta `/gobierno` (`government_proposals`
 - El video de la plataforma es https://www.youtube.com/watch?v=Pio6OxYONKQ. Las diapositivas se extrajeron con ffmpeg por cambio de escena.
 
 Regenerar: `python3 -I build.py <dir con web/ y video/slides/> frontend/public/gobierno/slides gobierno.sql gobierno.json`. El SQL borra y recarga **todas** las promesas, incluidos los estados de cumplimiento: después de la primera carga no se vuelve a correr en producción. Desde ahí, los estados se editan en `/admin/gobierno`.
+
+**Después de la carga inicial**, los datos de producción se apartaron de `analysis.py`:
+- Por decisión del usuario se borraron las promesas no verificables que solo aparecían en entrevistas (55): son comentarios al pasar, no compromisos.
+- El admin, además, borró a mano algunas promesas y compromisos.
+
+Desde entonces, la fuente de verdad es la base de producción, que se edita en `/admin/gobierno`, y no este script.
