@@ -1,8 +1,9 @@
-import { KIND_LABELS, KIND_STYLES, STATUS_LABELS, STATUS_STYLES, formatDate } from './labels';
+import { KIND_LABELS, KIND_STYLES, STATUS_LABELS, STATUS_STYLES, formatDate, timing } from './labels';
 
 /** Un compromiso u objetivo verificable con su estado de cumplimiento y la evidencia. */
 export default function CommitmentItem({ commitment: c }) {
   const evidence = c.evidence_links || [];
+  const t = timing(c);
   return (
     <li className="py-2.5 first:pt-0 last:pb-0">
       <div className="flex flex-col sm:flex-row sm:items-start gap-2">
@@ -13,7 +14,14 @@ export default function CommitmentItem({ commitment: c }) {
             </span>
             {c.description}
           </p>
-          {c.deadline && <p className="text-xs text-gray-500 mt-1">Plazo: {c.deadline}</p>}
+          {(c.due_date || c.deadline) && (
+            <p className="text-xs text-gray-500 mt-1">
+              {c.due_date ? <>Fecha límite: {formatDate(c.due_date)}{c.deadline && <> ({c.deadline})</>}</> : <>Plazo: {c.deadline}</>}
+              {t && (
+                <span className={`ml-2 font-semibold ${t.tone === 'late' ? 'text-egreso-dark' : 'text-ingreso-dark'}`}>· {t.text}</span>
+              )}
+            </p>
+          )}
         </div>
         <span className={`self-start shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_STYLES[c.status]}`}>
           {STATUS_LABELS[c.status]}
