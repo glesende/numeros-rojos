@@ -99,6 +99,12 @@ class EconomyRecordController extends Controller
                 DB::raw('SUM(amount) AS total')
             )
             ->whereBetween('record_date', [$from->toDateString(), $to->toDateString()])
+            // En los meses que vienen solo cuenta lo pendiente: un pago o cobro ya
+            // realizado (por ejemplo, una cuota adelantada) no es un compromiso futuro.
+            ->where(function ($q) use ($today) {
+                $q->where('record_date', '<', $today->toDateString())
+                  ->orWhereNull('carried_out_date');
+            })
             ->groupBy('month_key', 'year', 'month_num', 'currency', 'type')
             ->orderBy('month_key')
             ->get();

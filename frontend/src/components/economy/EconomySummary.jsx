@@ -161,10 +161,10 @@ export default function EconomySummary() {
     getEconomyRecords({ overdue: 1, carried_out: 0, per_page: 1 })
       .then((res) => setOverdue(res.data.totals || {}))
       .catch(() => setOverdue({}));
-    getEconomyRecords({ date_from: today, date_to: horizonEnd, per_page: 1 })
+    getEconomyRecords({ date_from: today, date_to: horizonEnd, carried_out: 0, per_page: 1 })
       .then((res) => setHorizon(res.data.meta?.total ?? 0))
       .catch(() => setHorizon(0));
-    getEconomyRecords({ date_from: today, sort_by: 'record_date', sort_dir: 'asc', per_page: UPCOMING_LIMIT })
+    getEconomyRecords({ date_from: today, carried_out: 0, sort_by: 'record_date', sort_dir: 'asc', per_page: UPCOMING_LIMIT })
       .then((res) => setUpcoming({ items: res.data.data || [], total: res.data.meta?.total ?? 0 }))
       .catch(() => setUpcoming({ items: [], total: 0 }));
     getEconomyMonthlySummary()
@@ -240,7 +240,7 @@ export default function EconomySummary() {
         label={`Compromisos en los próximos ${COUNT_MONTHS} meses`}
         value={horizon}
         sub={`Pagos y cobros con fecha hasta ${horizonLabel}`}
-        to={`/economia?date_from=${today}&date_to=${horizonEnd}&sort_dir=asc`}
+        to={`/economia?date_from=${today}&date_to=${horizonEnd}&carried_out=0&sort_dir=asc`}
       />
     );
   }
@@ -315,7 +315,7 @@ export default function EconomySummary() {
             </ul>
           )}
           {upcoming?.total > UPCOMING_LIMIT && (
-            <Link to={`/economia?date_from=${today}&sort_dir=asc`} className="inline-block mt-3 text-sm text-rojo hover:underline font-medium">
+            <Link to={`/economia?date_from=${today}&carried_out=0&sort_dir=asc`} className="inline-block mt-3 text-sm text-rojo hover:underline font-medium">
               Ver los {upcoming.total} próximos →
             </Link>
           )}
