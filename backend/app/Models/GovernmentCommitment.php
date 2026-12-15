@@ -12,12 +12,13 @@ class GovernmentCommitment extends Model
     protected $table = 'government_commitments';
 
     protected $fillable = [
-        'government_proposal_id', 'kind', 'description', 'metric_value', 'metric_unit', 'deadline',
+        'government_proposal_id', 'kind', 'description', 'metric_value', 'metric_unit', 'deadline', 'due_date',
         'status', 'status_date', 'status_note', 'evidence_links', 'order',
     ];
 
     protected $casts = [
         'metric_value'   => 'float',
+        'due_date'       => 'date:Y-m-d',
         'status_date'    => 'date:Y-m-d',
         'evidence_links' => 'array',
     ];

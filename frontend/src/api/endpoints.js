@@ -64,7 +64,12 @@ export const getGovernment = () => client.get('/government');
 
 // Government (admin)
 export const getAdminGovernment = () => client.get('/admin/government');
+export const createGovernmentProposal = (data) => client.post('/admin/government/proposals', data);
+export const updateGovernmentProposal = (id, data) => client.put(`/admin/government/proposals/${id}`, data);
+export const deleteGovernmentProposal = (id) => client.delete(`/admin/government/proposals/${id}`);
+export const createGovernmentCommitment = (proposalId, data) => client.post(`/admin/government/proposals/${proposalId}/commitments`, data);
 export const updateGovernmentCommitment = (id, data) => client.put(`/admin/government/commitments/${id}`, data);
+export const deleteGovernmentCommitment = (id) => client.delete(`/admin/government/commitments/${id}`);
 
 // Settings
 export const getSettings = () => client.get('/admin/settings');

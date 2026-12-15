@@ -127,8 +127,8 @@ for d in dataset:
     lines.append('SET @pid = LAST_INSERT_ID();')
     for i, c in enumerate(d['commitments'], start=1):
         lines.append(
-            'INSERT INTO government_commitments (government_proposal_id, kind, description, metric_value, metric_unit, deadline, status, `order`, created_at, updated_at) '
-            f"VALUES (@pid, {q(c['kind'])}, {q(c['description'])}, {q(c['metric_value'])}, {q(c['metric_unit'])}, {q(c['deadline'])}, 'pending', {i}, NOW(), NOW());")
+            'INSERT INTO government_commitments (government_proposal_id, kind, description, metric_value, metric_unit, deadline, due_date, status, `order`, created_at, updated_at) '
+            f"VALUES (@pid, {q(c['kind'])}, {q(c['description'])}, {q(c['metric_value'])}, {q(c['metric_unit'])}, {q(c['deadline'])}, {q(c.get('due_date'))}, 'pending', {i}, NOW(), NOW());")
 lines.append('COMMIT;')
 out_sql.write_text('\n'.join(lines) + '\n')
 out_json.write_text(json.dumps(dataset, ensure_ascii=False, indent=1))

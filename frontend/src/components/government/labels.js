@@ -58,3 +58,42 @@ export function computeTotals(proposals) {
   t.checkable = t.commitment + t.goal;
   return t;
 }
+
+/** Fecha local de hoy como 'YYYY-MM-DD'. */
+export function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function daysBetween(fromIso, toIso) {
+  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86400000);
+}
+
+/** 3 → "3 días"; 75 → "2 meses"; 800 → "2 años y 2 meses". */
+export function humanSpan(days) {
+  if (days < 60) return days === 1 ? '1 día' : `${days} días`;
+  const months = Math.round(days / 30.44);
+  if (months < 24) return `${months} meses`;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return `${years} años${rest ? ` y ${rest} ${rest === 1 ? 'mes' : 'meses'}` : ''}`;
+}
+
+/**
+ * Situación respecto de la fecha límite: cumplido en término o con retraso, o
+ * pendiente y vencido. null si no hay fecha límite o no aplica.
+ */
+export function timing(c, today = todayIso()) {
+  if (!c.due_date) return null;
+  if (c.status === 'fulfilled' && c.status_date) {
+    const late = daysBetween(c.due_date, c.status_date);
+    return late > 0
+      ? { text: `Cumplido con ${humanSpan(late)} de retraso`, tone: 'late' }
+      : { text: 'Cumplido en término', tone: 'ok' };
+  }
+  if (c.status === 'pending') {
+    const overdue = daysBetween(c.due_date, today);
+    if (overdue > 0) return { text: `Vencido hace ${humanSpan(overdue)}`, tone: 'late' };
+  }
+  return null;
+}

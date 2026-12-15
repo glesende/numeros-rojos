@@ -136,7 +136,12 @@ Route::group(['prefix' => 'api/v1', 'namespace' => 'Api\V1'], function () {
 
         // Government (seguimiento de promesas)
         Route::get('government', 'GovernmentController@adminIndex');
+        Route::post('government/proposals', 'GovernmentController@storeProposal');
+        Route::put('government/proposals/{id}', 'GovernmentController@updateProposal');
+        Route::delete('government/proposals/{id}', 'GovernmentController@destroyProposal');
+        Route::post('government/proposals/{proposalId}/commitments', 'GovernmentController@storeCommitment');
         Route::put('government/commitments/{id}', 'GovernmentController@updateCommitment');
+        Route::delete('government/commitments/{id}', 'GovernmentController@destroyCommitment');
 
         // Elections CRUD
         Route::get('elections', 'ElectionController@adminIndex');

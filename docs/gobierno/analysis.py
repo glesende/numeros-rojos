@@ -13,12 +13,13 @@ SOC = 'Socios, hinchas y peñas'
 COM = 'Educación y comunidad'
 
 
-def C(text, kind='commitment', mv=None, mu=None, dl=None):
-    return dict(kind=kind, description=text, metric_value=mv, metric_unit=mu, deadline=dl)
+def C(text, kind='commitment', mv=None, mu=None, dl=None, due=None):
+    # dl = plazo en texto; due = fecha límite concreta (YYYY-MM-DD) para calcular vencimiento y retraso.
+    return dict(kind=kind, description=text, metric_value=mv, metric_unit=mu, deadline=dl, due_date=due)
 
 
-def G(text, mv=None, mu=None, dl=None):
-    return C(text, 'goal', mv, mu, dl)
+def G(text, mv=None, mu=None, dl=None, due=None):
+    return C(text, 'goal', mv, mu, dl, due)
 
 
 def P(area, title, srcs, commits=(), reason=None):
@@ -42,7 +43,7 @@ PROPOSALS = [
     P(FUT, 'Inyección económica inicial para armar el plantel profesional', 'E010',
       reason='No dice cuánto dinero, de dónde sale ni para cuántos jugadores.'),
     P(FUT, 'Incorporar entre 4 y 6 refuerzos titulares', 'E006 E014', [
-        G('Incorporar entre 4 y 6 refuerzos para el plantel profesional.', 4, 'refuerzos (mínimo)', 'Primer mercado de pases de la gestión'),
+        G('Incorporar entre 4 y 6 refuerzos para el plantel profesional.', 4, 'refuerzos (mínimo)', 'Primer mercado de pases de la gestión', '2027-03-01'),
     ]),
     P(FUT, 'Contratar 2 refuerzos menos e invertir en inferiores', 'E039',
       reason='"Dos menos" no tiene una base de comparación definida y no dice cuánto se invertiría en inferiores.'),
@@ -52,12 +53,12 @@ PROPOSALS = [
       reason='"Competitivo" y "protagonista" son valoraciones; el criterio verificable (copas) está en otra promesa.'),
     P(FUT, 'Jugar siempre las copas internacionales', 'E049', [
         G('Clasificar a la Copa Sudamericana en cada temporada del mandato.', None, None, 'Cada temporada 2027-2030'),
-        G('Clasificar a la Copa Libertadores durante el mandato.', None, None, 'Diciembre 2030'),
+        G('Clasificar a la Copa Libertadores durante el mandato.', None, None, 'Fin del mandato', '2030-12-14'),
     ]),
     P(FUT, 'Conseguir sponsors para armar equipos campeones', 'E055',
       reason='No nombra sponsors, montos ni un resultado deportivo concreto.'),
     P(FUT, 'Gabriel Milito como entrenador', 'E003 E019 E042 E044', [
-        G('Que Gabriel Milito dirija a Independiente durante el mandato.', None, None, 'Diciembre 2030'),
+        G('Que Gabriel Milito dirija a Independiente durante el mandato.', None, None, 'Fin del mandato', '2030-12-14'),
     ]),
     P(FUT, 'No poner un entrenador interino', 'E007 E047', [
         C('No designar un entrenador interino para el plantel profesional.'),
@@ -99,7 +100,7 @@ PROPOSALS = [
     P(FUT, 'Evaluar la capacitación de todos los profes del club', 'E040',
       reason='Evaluación interna sin resultado público.'),
     P(FUT, 'Ricardo Bochini sigue trabajando en el club', 'E020', [
-        G('Que Ricardo Bochini siga trabajando en el club desde el inicio de la gestión.', None, None, '14/12/2026'),
+        G('Que Ricardo Bochini siga trabajando en el club desde el inicio de la gestión.', None, None, 'Inicio de la gestión', '2026-12-14'),
     ]),
     P(FUT, 'Recibir a exjugadores, expresidentes y exentrenadores', 'E016',
       reason='Disposición personal de puertas abiertas, no verificable.'),
