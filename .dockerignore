@@ -1,0 +1,6 @@
+# Las dependencias se instalan dentro de la imagen: una copia local vieja las pisaría y rompe el build.
+backend/vendor
+frontend/node_modules
+frontend/dist
+backend/storage/logs/*.log
+backend/*.log
