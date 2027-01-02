@@ -1,6 +1,6 @@
 # Números Rojos — contexto para agentes
 
-Punto de entrada. Detalle de operación en `docs/operacion.md`; backlog de la admisión en `docs/backlog-inicial.md`.
+Punto de entrada. Detalle de operación en `docs/operacion.md`; backlog de la admisión en `docs/backlog-inicial.md`; cómo cargar datos a partir de posts de X en `docs/carga-desde-x.md`.
 Última verificación: 2026-10-29 (Admisión). Lo que no se pudo verificar está marcado **[sin verificar]**.
 
 ## Producto
