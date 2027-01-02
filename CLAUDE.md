@@ -17,6 +17,7 @@ Portal de transparencia del Club Atlético Independiente (Argentina): economía 
   | `bcra:sync-debts` | diario, 03:00 | deudas bancarias del club |
   | `bcra:sync-checks` | diario, 03:10 | cheques rechazados |
   | `bcra:sync-quotes` | diario, 04:00 | cotizaciones USD (`usd_quotes`) |
+  | `xbookmarks:sync` | cada hora, minuto 5 | guardados de X del CEO → Slack #proj-numeros-rojos; inactivo sin credenciales (`docs/operacion.md`) |
 
   Horas de Argentina (`app.timezone` = `America/Argentina/Buenos_Aires`; en UTC, 06:00 / 06:10 / 07:00).
   **Correo a `ADMIN_EMAIL`** (pedido del CEO, 2026-12-08): deudas y cheques solo si hay filas nuevas; los tres si fallan; cotizaciones nunca por datos nuevos.

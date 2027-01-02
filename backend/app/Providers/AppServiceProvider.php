@@ -12,6 +12,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(\App\Services\XBookmarks\XApi::class, \App\Services\XBookmarks\XApiHttp::class);
+        $this->app->bind(\App\Services\XBookmarks\SlackPoster::class, \App\Services\XBookmarks\SlackWebhookPoster::class);
+
         $this->app->singleton(\App\Services\BeSoccerService::class, function ($app) {
             return new \App\Services\BeSoccerService();
         });

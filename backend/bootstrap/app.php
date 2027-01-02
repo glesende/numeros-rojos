@@ -53,6 +53,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('bcra:sync-quotes')
             ->dailyAt('04:00')
             ->appendOutputTo(storage_path('logs/bcra-quotes.log'));
+
+        // Guardados de X del CEO → Slack, cada hora al minuto 5 (tarea #789). Inactivo hasta tener credenciales.
+        $schedule->command('xbookmarks:sync')
+            ->hourlyAt(5)
+            ->withoutOverlapping(10)
+            ->appendOutputTo(storage_path('logs/xbookmarks.log'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $request) {
