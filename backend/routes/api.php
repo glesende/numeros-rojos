@@ -10,6 +10,9 @@ Route::group(['prefix' => 'api/v1', 'namespace' => 'Api\V1'], function () {
     // Auth
     Route::post('auth/login', 'AuthController@login');
 
+    // Vuelta de la autorización de X (guardados del CEO); protegida por state de un solo uso
+    Route::get('x-bookmarks/callback', 'XBookmarksAuthController@callback');
+
     // Public endpoints
     Route::get('economy', 'EconomyRecordController@index');
     Route::get('economy/monthly-summary', 'EconomyRecordController@monthlySummary');

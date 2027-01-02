@@ -32,6 +32,12 @@ services:
       - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-tls}
       - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
       - MAIL_FROM_NAME=${MAIL_FROM_NAME:-"Numeros Rojos"}
+      # Guardados de X del CEO -> Slack (tarea #789). Vacíos: el proceso queda inactivo.
+      - X_BOOKMARKS_CLIENT_ID=${X_BOOKMARKS_CLIENT_ID:-}
+      - X_BOOKMARKS_CLIENT_SECRET=${X_BOOKMARKS_CLIENT_SECRET:-}
+      - X_BOOKMARKS_REDIRECT_URI=${X_BOOKMARKS_REDIRECT_URI:-}
+      - X_BOOKMARKS_SLACK_WEBHOOK_URL=${X_BOOKMARKS_SLACK_WEBHOOK_URL:-}
+      - X_BOOKMARKS_TOKEN_KEY=${X_BOOKMARKS_TOKEN_KEY:-}
     volumes:
       - storage-data:/var/www/html/storage/app
       # Logs persistentes: sobreviven al redeploy (bcra-*.log del scheduler; error/scheduler/access de php-fpm)
